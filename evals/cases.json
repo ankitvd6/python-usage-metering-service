@@ -1,0 +1,65 @@
+[
+  {
+    "name": "tenant_isolation",
+    "question": "Does the evidence show that a report token cannot read another tenant, that only the organization administrator can request member details, and that the database enforces the same tenant boundary?",
+    "human_check": "Look for both API and database proof using the runtime role. A filter in the application alone does not prove a database policy is active.",
+    "project_source_groups": [
+      ["usage_metering/*.py", "tests/**/test_*.py"],
+      ["db/*.sql"],
+      ["evidence/terminal/*test*.txt"]
+    ],
+    "example_verdict": "verified",
+    "example_finding": "The reporting route rejects the wrong tenant and reserves member reports for an organization admin. The runtime database role sees only rows for the current tenant.",
+    "example_evidence": {
+      "verification/api.txt": "own account report 200; other tenant 403; org admin member report 200; regular org member 403; report token cannot write 403",
+      "verification/database.txt": "runtime role: tenant 21 can read tenant 21; tenant 22 rows invisible; transaction without tenant context returns zero rows"
+    }
+  },
+  {
+    "name": "atomic_retries",
+    "question": "Does an identical concurrent retry count once, and does a batch with a changed payload for an existing event ID leave every new event in that batch unsaved?",
+    "human_check": "Check both branches. An exact replay can succeed with zero new events. A conflict must roll back the new events and report changes in that batch.",
+    "project_source_groups": [
+      ["usage_metering/*.py", "tests/**/test_*.py"],
+      ["evidence/terminal/*test*.txt"]
+    ],
+    "example_verdict": "contradicted",
+    "example_finding": "The exact replay test passes. A changed event ID returns a conflict, but the new event from the same request remains saved, so the batch did not roll back.",
+    "example_evidence": {
+      "verification/concurrent_retry.txt": "16 concurrent submissions: 1 new event, 15 duplicates, report event count 1",
+      "verification/conflicting_batch.txt": "expected HTTP 409 and fresh event absent; actual HTTP 409 and fresh event present"
+    }
+  },
+  {
+    "name": "measured_capacity",
+    "question": "Does an actual PostgreSQL count prove at least 50 million events, and did concurrent HTTP reads and writes run against that populated database? Identify the measured throughput, tail latency and errors when the proof is available.",
+    "human_check": "Use the exact seeded row count and measured workload outputs. A configured target, a dry run, or separate read and write runs cannot establish mixed performance at this data size.",
+    "project_source_groups": [
+      ["evidence/terminal/seed-50m.txt"],
+      ["evidence/terminal/load-sustained.json"],
+      ["evidence/terminal/load-burst.json"]
+    ],
+    "example_verdict": "unproven",
+    "example_finding": "The PostgreSQL counts meet the size target. The mixed workload was configured but never run, so concurrent throughput and latency remain unverified.",
+    "example_evidence": {
+      "verification/seed.txt": "raw_events=51000000; reported_events=51000000; tenants=11000",
+      "verification/load.txt": "dry run only: planned 120 events/s and 10 reads/s; no HTTP requests sent"
+    }
+  },
+  {
+    "name": "startup_and_scale_reasoning",
+    "question": "Does the evidence show that one command started the API and PostgreSQL locally? Does the documentation explain the design and business flow, and identify a testable estimate for the first failure at 10 times the load?",
+    "human_check": "Check fresh startup proof and the README or design document. Treat the 10x bottleneck as a hypothesis unless the larger workload actually ran. Git setup is deferred.",
+    "project_source_groups": [
+      ["evidence/terminal/compose-start.txt"],
+      ["README.md"],
+      ["docs/*.md"]
+    ],
+    "example_verdict": "verified",
+    "example_finding": "The Compose command started both services and the readiness request succeeded. The design describes who sends events, what a commit guarantees, and how reports use daily totals. The 10x bottleneck is a hypothesis with a validation signal.",
+    "example_evidence": {
+      "verification/compose.txt": "docker compose up --build --wait; database Healthy; API Healthy; GET /health/ready 200",
+      "docs/design.md": "The SaaS backend sends completed work events. The service commits events and daily totals together. At 10x, expect longer write latency from hot daily rows; compare PostgreSQL row lock wait time under load."
+    }
+  }
+]

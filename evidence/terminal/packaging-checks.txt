@@ -8,3 +8,66 @@ The report model accepts a one-day interval and rejects an empty interval.
 Phase 3. Validate the API route contract and inspect the SQL and role setup.
 All checks passed!
 The application exposes readiness, event intake, tenant totals, and member totals.
+
+Phase 4. Run the unit suite and check the evidence-review harness.
+I001 [*] Import block is un-sorted or un-formatted
+  --> tests/integration/conftest.py:1:1
+   |
+ 1 | / import os
+ 2 | | from dataclasses import dataclass
+ 3 | | from secrets import randbelow
+ 4 | |
+ 5 | | import psycopg
+ 6 | | import pytest
+ 7 | | from fastapi.testclient import TestClient
+ 8 | | from usage_metering.api import create_app
+ 9 | | from usage_metering.settings import ReportPrincipal, Settings
+   | |_____________________________________________________________^
+10 |
+11 |   INGEST_TOKEN = "test-ingest-token"
+   |
+help: Organize imports
+  |
+7 | from fastapi.testclient import TestClient
+8 +
+9 | from usage_metering.api import create_app
+  |
+
+Found 1 error.
+[*] 1 fixable with `--fix`.
+
+Phase 4. Run the unit suite and check the evidence-review harness.
+Found 1 error (1 fixed, 0 remaining).
+All checks passed!
+................                                                         [100%]
+16 passed in 0.08s
+        Evaluation Summary: replay_agent_answer
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━┓
+┃ Case ID                     ┃ Assertions ┃ Duration ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━┩
+│ tenant_isolation            │ ✔✔✔        │    658µs │
+├─────────────────────────────┼────────────┼──────────┤
+│ atomic_retries              │ ✔✔✔        │    689µs │
+├─────────────────────────────┼────────────┼──────────┤
+│ measured_capacity           │ ✔✔✔        │    699µs │
+├─────────────────────────────┼────────────┼──────────┤
+│ startup_and_scale_reasoning │ ✔✔✔        │    923µs │
+├─────────────────────────────┼────────────┼──────────┤
+│ Averages                    │ 100.0% ✔   │    742µs │
+└─────────────────────────────┴────────────┴──────────┘
+        Evaluation Summary: replay_agent_answer
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━┓
+┃ Case ID                     ┃ Assertions ┃ Duration ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━┩
+│ tenant_isolation            │ ✔✔✔        │    1.2ms │
+├─────────────────────────────┼────────────┼──────────┤
+│ atomic_retries              │ ✔✔✔        │    1.3ms │
+├─────────────────────────────┼────────────┼──────────┤
+│ measured_capacity           │ ✗✗✔        │    1.3ms │
+├─────────────────────────────┼────────────┼──────────┤
+│ startup_and_scale_reasoning │ ✔✔✔        │    1.5ms │
+├─────────────────────────────┼────────────┼──────────┤
+│ Averages                    │ 83.3% ✔    │    1.3ms │
+└─────────────────────────────┴────────────┴──────────┘
+Failed measured_capacity: exact_quotes
+Failed measured_capacity: verdict_matches_evidence
