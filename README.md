@@ -1,5 +1,19 @@
 # Python Usage Metering Service
 
+## Run the demo
+
+With Docker running and `uv` installed, run this from the project folder.
+
+```sh
+./scripts/demo-local.sh
+```
+
+This starts FastAPI, PostgreSQL, Prometheus, and Grafana. The first run
+seeds 51 million events. The recorded seed took about 10 minutes. Later runs
+reuse the seed. The test offers **500 events/s and 10 report requests/s for
+60 seconds**. Watch the [Grafana dashboard](http://127.0.0.1:3002/d/python-usage-metering)
+and find each run's JSON result in `benchmark-results/`.
+
 The SaaS backend records completed work. Personal account owners can read
 their totals. Organization administrators can also read totals by member.
 The service uses FastAPI, Python 3.12, and PostgreSQL 15 or later.

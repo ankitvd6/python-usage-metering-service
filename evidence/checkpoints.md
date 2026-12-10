@@ -28,6 +28,17 @@ by a shorter burst.
 | Hot-member profile, 8 seconds | [Load driver JSON](terminal/python-live-metrics/hot-member.json) |
 | Prometheus scrape and Grafana dashboard | [Endpoint checks](terminal/python-live-metrics/monitoring.txt), [dashboard screenshot](screenshots/python-live-metrics.png) |
 
+## One-command demo verification
+
+Both runs reused the complete 51-million-event seed. The first started the
+stack from stopped. The repeat reused the running containers. Each run
+accepted 30,000 events and completed 600 reports with zero errors or dropped
+requests. The seed progress table still showed 30 days and 51 million seed
+events after both runs.
+
+- [First 60-second demo run](terminal/demo-local/first-run.json)
+- [Repeat 60-second demo run](terminal/demo-local/repeat-run.json)
+
 ## Earlier verification from the source project
 
 | Checkpoint | Purpose | Status and evidence |
