@@ -16,6 +16,21 @@ This starts PostgreSQL, creates the schema and demo accounts, and waits for
 the API to be ready. Open the [local API reference](http://127.0.0.1:8000/docs).
 The Compose credentials are for local development.
 
+## Run tests locally
+
+With Docker Compose and `uv` installed, run:
+
+```sh
+./scripts/test-local.sh
+```
+
+This starts PostgreSQL, prepares the separate `usage_test` database, and
+runs all unit and PostgreSQL integration tests. You can repeat it to run
+the suite again. See the [verification guide](docs/verification.md) for
+unit-only tests and database version checks.
+
+## Try the API
+
 ```sh
 curl -fsS -X POST http://127.0.0.1:8000/v1/tenants/1/events \
   -H 'Authorization: Bearer demo-ingest-token' \
