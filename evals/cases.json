@@ -35,9 +35,9 @@
     "question": "Does an actual PostgreSQL count prove at least 50 million events, and did concurrent HTTP reads and writes run against that populated database? Identify the measured throughput, tail latency and errors when the proof is available.",
     "human_check": "Use the exact seeded row count and measured workload outputs. A configured target, a dry run, or separate read and write runs cannot establish mixed performance at this data size.",
     "project_source_groups": [
-      ["evidence/terminal/seed-50m.txt"],
-      ["evidence/terminal/load-sustained.json"],
-      ["evidence/terminal/load-burst.json"]
+      ["evidence/terminal/benchmark-suite/database-after.json"],
+      ["evidence/terminal/benchmark-suite/sustained.json"],
+      ["evidence/terminal/benchmark-suite/burst.json"]
     ],
     "example_verdict": "unproven",
     "example_finding": "The PostgreSQL counts meet the size target. The mixed workload was configured but never run, so concurrent throughput and latency remain unverified.",

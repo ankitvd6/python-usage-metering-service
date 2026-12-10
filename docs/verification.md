@@ -2,7 +2,15 @@
 
 The test suite checks input rules, role permissions, database tenant policies,
 transaction rollback, concurrent retries, report arithmetic, and member
-pagination. Set up an isolated test database to run the full suite.
+pagination. Run the full suite from the project folder.
+
+```sh
+./scripts/test-local.sh
+```
+
+This starts PostgreSQL, prepares the separate `usage_test` database, and
+runs the unit and integration tests. See the
+[latest test output](../evidence/terminal/benchmark-suite/tests.txt).
 
 ## Dependencies and unit tests
 
@@ -11,13 +19,13 @@ uv sync --locked --python 3.12
 uv run pytest -q tests/unit
 ```
 
-The first command installs the locked environment. The second runs the input
-validation tests without PostgreSQL.
+The first command installs the locked environment. The second runs the unit
+suite without PostgreSQL.
 
 ## Integration and version compatibility
 
-Start the stack from the [README](../README.md). Run this once per fresh
-database volume.
+For manual setup, start the stack from the [README](../README.md). Run this
+once per fresh database volume.
 
 ```sh
 docker compose exec -T db psql -v ON_ERROR_STOP=1 -U usage_admin -d postgres \
@@ -55,13 +63,15 @@ the major version which created the volume.
 
 ```sh
 USAGE_ADMIN_DATABASE_URL=postgresql://usage_admin:usage-admin-local@127.0.0.1:55432/usage_metering \
-uv run python -m tools.seed --end-date 2026-12-09
+uv run python -m tools.seed --end-date 2026-12-10
 ```
 
 This generates and verifies 51 million historical events. Allow about 10 GB
 of free space for PostgreSQL data and temporary activity. Use a dedicated local
 database. The [benchmark method](benchmark-method.md) gives the HTTP load
-commands, controls, and pass criteria.
+commands, controls, and pass criteria for sustained load, burst load,
+hot-member load, and hot-member saturation. See the [performance report](performance.md)
+for the latest results.
 
 ## Agent review and style checks
 

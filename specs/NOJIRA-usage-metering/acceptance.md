@@ -11,3 +11,8 @@
 | Seeder creates the historical dataset | At least 50 million events across 11,000 tenants. Raw and daily counts agree. | Seed and SQL evidence |
 | Concurrent traffic exercises seeded system | 120 and 500 events/s under the stated workloads with concurrent reads. Record results even if targets are missed. | HTTP load report |
 | Reviewer validates the delivery claims | Four short review cases cite file or run evidence. A replay verifies the scoring harness. | Agent Evals |
+
+The [benchmark method](../../docs/benchmark-method.md#concurrent-http-traffic)
+includes the hot-member and saturation cases. See the
+[verification index](../../evidence/checkpoints.md#four-case-benchmark-verification)
+for the current load results.

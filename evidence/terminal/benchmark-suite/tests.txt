@@ -1,0 +1,6 @@
+time="2026-12-10T23:37:34+05:30" level=warning msg="Found orphan containers (python-usage-metering-submission-grafana-1, python-usage-metering-submission-prometheus-1) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container python-usage-metering-submission-db-1 Running
+ Container python-usage-metering-submission-db-1 Waiting
+ Container python-usage-metering-submission-db-1 Healthy
+.......................................................                  [100%]
+55 passed in 1.77s

@@ -1,0 +1,2 @@
+usage_events_total{outcome="accepted"} 1.07537e+06
+usage_events_total{outcome="duplicate"} 0.0

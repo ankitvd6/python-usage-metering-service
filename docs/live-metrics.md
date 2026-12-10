@@ -24,7 +24,8 @@ and send traffic while the dashboard is open.
 - **Event outcomes** shows accepted events and identical retries counted
   after a successful commit.
 - **HTTP errors** shows 4xx and 5xx responses. The JSON report also tracks
-  client-side timeouts and requests dropped by the load driver.
+  client-side timeouts and requests dropped by the load driver before send.
+  Use the JSON report for those drops because the API never received them.
 
 The dashboard refreshes every five seconds. The JSON report measures p95
 from each scheduled send time to the validated response. This includes

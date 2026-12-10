@@ -14,11 +14,16 @@ reuse the seed. The test offers **500 events/s and 10 report requests/s for
 60 seconds**. Watch the [Grafana dashboard](http://127.0.0.1:3002/d/python-usage-metering)
 and find each run's JSON result in `benchmark-results/`.
 
+## Developer guide
+
+Follow these steps when you want to run individual parts of the project,
+change the workload, or review the implementation.
+
 The SaaS backend records completed work. Personal account owners can read
 their totals. Organization administrators can also read totals by member.
 The service uses FastAPI, Python 3.12, and PostgreSQL 15 or later.
 
-## Start locally
+### Start locally
 
 Run this from the project folder with Docker and Docker Compose installed.
 
@@ -30,7 +35,7 @@ This starts PostgreSQL, creates the schema and demo accounts, and waits for
 the API to be ready. Open the [local API reference](http://127.0.0.1:8000/docs).
 The Compose credentials are for local development.
 
-## Run tests locally
+### Run tests locally
 
 With Docker Compose and `uv` installed, run:
 
@@ -43,7 +48,7 @@ runs all unit and PostgreSQL integration tests. You can repeat it to run
 the suite again. See the [verification guide](docs/verification.md) for
 unit-only tests and database version checks.
 
-## Run the load test locally
+### Run the load test locally
 
 Start the service and follow the [seed command](docs/load-testing.md#prepare-the-database-once)
 once. Then run:
@@ -56,7 +61,33 @@ This sends concurrent reads and writes and saves the results in
 `benchmark-results/`. See the [local load test guide](docs/load-testing.md)
 for workload profiles and overrides.
 
-## Watch live metrics
+### Run a custom load test
+
+This offers 1,000 events and 10 report requests per second for one minute.
+The `sustained` profile spreads writes across tenants and members.
+
+```sh
+./scripts/load-test-local.sh \
+  --profile sustained \
+  --events-per-second 1000 \
+  --reads-per-second 10 \
+  --duration 60 \
+  --write-workers 16 \
+  --read-workers 8
+```
+
+- `--events-per-second` and `--reads-per-second` set the offered rates.
+  With the default batch of 10 events, 1,000 events/s means about 100 write
+  requests/s.
+- `--duration` sets the traffic window in seconds. Use `600` for ten minutes.
+- `--write-workers` and `--read-workers` set how many requests of each type
+  the load driver can handle at once. The workers are asynchronous tasks.
+- Use `--profile hot-member` to send all writes to one member. For an older
+  seed, set `--report-end-date` to the day after the last seeded UTC day.
+
+Run `./scripts/load-test-local.sh --help` to list all options.
+
+### Watch live metrics
 
 Start FastAPI, PostgreSQL, Prometheus, and Grafana together.
 
@@ -68,7 +99,7 @@ Open the [local Grafana dashboard](http://127.0.0.1:3002/d/python-usage-metering
 while the load test runs. The [metrics guide](docs/live-metrics.md) explains
 the throughput, p95 response time, and error charts.
 
-## Try the API
+### Try the API
 
 ```sh
 curl -fsS -X POST http://127.0.0.1:8000/v1/tenants/1/events \
@@ -88,7 +119,7 @@ curl -fsS 'http://127.0.0.1:8000/v1/tenants/1/usage?start_date=2026-12-09&end_da
 This reads the personal tenant's total for one UTC day. Tenant `10001` uses
 `demo-org-token` for its total and member reports. The end date is exclusive.
 
-## Key decisions
+### Key decisions
 
 - PostgreSQL gives each tenant and event UUID one durable record. The service
   counts an identical retry once and rejects a changed payload for the same ID.
@@ -102,24 +133,30 @@ This reads the personal tenant's total for one UTC day. Tenant `10001` uses
 Read the [design and business flow](docs/design.md), [verification commands](docs/verification.md),
 and [benchmark method](docs/benchmark-method.md).
 
-## Measured results
+### Measured results
 
-A fresh Docker Compose run verified **51 million generated events across
-11,000 tenants** and passed **48 tests** on PostgreSQL 15.20.
+One local benchmark session used **51 million seeded events across 11,000
+tenants** on PostgreSQL 15.20. The unit and PostgreSQL integration suite
+passed **55 tests**.
 
-| Workload | Events/s achieved | Reports/s achieved | Write p95 | Report p95 | Result |
-|---|---:|---:|---:|---:|---|
-| Sustained | 120 | 10 | 34.95 ms | 34.52 ms | Passed |
-| Burst | 500 | 10 | 34.75 ms | 40.19 ms | Passed |
-| One busy member | 1,200 | 100 | 34.80 ms | 38.36 ms | Passed |
-| One busy member, burst | 3,385.1 | 98.87 | 735.15 ms | 136.70 ms | Missed target |
+| Case | Duration | Events/s achieved | Reports/s achieved | Write p95 | Report p95 | Result |
+|---|---:|---:|---:|---:|---:|---|
+| [Sustained load](evidence/terminal/benchmark-suite/sustained.json) | 60 s | 120 | 10 | 33.95 ms | 33.31 ms | Passed |
+| [Burst load](evidence/terminal/benchmark-suite/burst.json) | 30 s | 500 | 10 | 33.25 ms | 37.43 ms | Passed |
+| [Hot-member load](evidence/terminal/benchmark-suite/hot-member.json) | 30 s | 1,200 | 100 | 225.17 ms | 229.46 ms | Passed |
+| [Hot-member saturation](evidence/terminal/benchmark-suite/hot-member-saturation.json) | 120 s | 3,565.56 | 99.71 | 851.13 ms | 166.73 ms | Missed target |
 
-The 5,000-events/s stress profile recorded 4,729 dropped write batches and 0 request errors. The write path is the first likely service-side limit as traffic and data grow.
-Read the [performance report](docs/performance.md) for the measured setup, the
-10× estimate, and the query plans. See the [verification index](evidence/checkpoints.md)
-for the raw results.
+The hot-member saturation case offered 5,000 events/s. The load driver
+dropped 17,088 write batches before sending them. Every request
+the driver sent succeeded. The p95 figures include time in the driver's
+queue.
 
-## Design and review notes
+See the [performance report](docs/performance.md) for the test setup, query
+plans, and the likely limits at 10× data and traffic. The
+[verification index](evidence/checkpoints.md) links to the raw results and
+earlier runs.
+
+### Design and review notes
 
 The [specification](specs/NOJIRA-usage-metering/spec.md) defines the API and data rules.
 The [project principles](.specify/memory/constitution.md) explain how we balance

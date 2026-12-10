@@ -12,7 +12,7 @@ database. Run this command from the project root with its Python dependencies
 installed:
 
 ```sh
-python -m tools.seed --end-date 2026-12-09
+python -m tools.seed --end-date 2026-12-10
 ```
 
 This creates 30 complete days before the specified UTC date. The default
@@ -35,41 +35,40 @@ fixed when repeating a measurement.
 
 ## Concurrent HTTP traffic
 
-The [local load test guide](load-testing.md) provides shortcuts for the three
-workloads below.
-
-Run these commands after the full seed. Add `--output <path>` to save a copy of
-the JSON result. Use the same date as the seed for
-historical report comparisons, or omit `--report-end-date` on the same day to
-include newly recorded events in the report window.
+Run the cases one at a time against the same seeded database. Set
+`API_PORT` if the local API uses a port other than 8000. Use the day
+after the last seeded UTC day as the exclusive report end date. The
+commands below pin that date to the recorded seed. Change it for a
+different seed. The driver offers write and read traffic independently.
 
 ```sh
-python -m tools.load_test --duration 60 --events-per-second 120 --reads-per-second 10 --arrival-wave-size 4
+./scripts/load-test-local.sh --profile sustained --duration 8 --report-end-date 2026-12-10
+./scripts/load-test-local.sh --profile sustained --report-end-date 2026-12-10
+./scripts/load-test-local.sh --profile burst --report-end-date 2026-12-10
+./scripts/load-test-local.sh --profile hot-member --report-end-date 2026-12-10
+./scripts/load-test-local.sh --profile hot-member --events-per-second 5000 --duration 120 --report-end-date 2026-12-10
 ```
 
-This runs the sustained workload. The write request contains up to ten events
-by default. The test schedules writes independently of reads.
+The first command warms up the service. The other four commands run these
+cases in order.
 
-```sh
-python -m tools.load_test --duration 30 --events-per-second 500 --reads-per-second 10 --arrival-wave-size 4
-```
+| Case | Duration | Offered events/s | Offered reports/s | Write distribution |
+|---|---:|---:|---:|---|
+| Sustained load | 60 s | 120 | 10 | Spread across tenants and members |
+| Burst load | 30 s | 500 | 10 | Spread across tenants and members |
+| Hot-member load | 30 s | 1,200 | 100 | One member of one organization |
+| Hot-member saturation | 120 s | 5,000 | 100 | One member of one organization |
 
-This checks a short burst at 500 events per second with reports still running.
+The hot-member load case offers 10 times the sustained write and report
+rates. The saturation case offers more writes to the same member and
+uses the same report rate to show where the service falls behind.
 
-```sh
-python -m tools.load_test --duration 30 --events-per-second 1200 --reads-per-second 100 --write-profile hot-member --arrival-wave-size 8
-```
-
-This checks a concentrated workload with all writes directed at the same
-member. It uses 10 times the sustained rates. Each traffic group schedules
-eight requests at once to exercise overlapping calls. It still uses the 51-million-event
-fixture. Report this result as a traffic stress test.
-
-The default write mix concentrates 40% of requests on one organization and
-spreads the rest across personal and organization accounts. The report mix is
-40% personal seven-day totals, 40% organization seven-day totals, and 20%
-30-day organization reports grouped by member. All requests go through the
-FastAPI endpoints with separate credentials for writes and reports.
+Each write request carries up to ten events. The spread profile directs
+40% of requests to one organization across several members and spreads
+the rest across personal and organization accounts. The report mix is
+40% personal seven-day totals, 40% organization seven-day totals, and
+20% 30-day organization reports grouped by member. All requests go
+through FastAPI with separate credentials for writes and reports.
 
 ## What the result shows
 

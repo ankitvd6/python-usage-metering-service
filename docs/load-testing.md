@@ -48,6 +48,9 @@ much traffic the test offers each second. The driver then waits for
 queued requests to finish. The seed provides historical rows for reads.
 Use `--help` to see the other options, including batch size and worker counts.
 
+The [benchmark method](benchmark-method.md#concurrent-http-traffic) shows all
+four measured cases, including the two-minute hot-member saturation run.
+
 You can repeat runs without reseeding. Each event uses a fresh UUID and the
 API checks that the full batch was accepted. Writes stay in PostgreSQL.
 Each completed run prints a JSON report and saves it to a new file in

@@ -1,10 +1,24 @@
 # Verification checkpoints
 
-The submission preserves earlier verification and adds a separate run from the
-new Git checkout. The project uses GitHub Spec Kit v1.4.9. The requirements
+The four-case benchmark is the current performance check. Earlier runs
+remain available for comparison. The project uses GitHub Spec Kit v1.4.9. The requirements
 and acceptance checks are in the [spec folder](../specs/NOJIRA-usage-metering).
 
-## Fresh submission verification
+## Four-case benchmark verification
+
+| Checkpoint | Evidence |
+|---|---|
+| Environment, seed, and run order | [Environment](terminal/benchmark-suite/setup.txt), [commands](terminal/benchmark-suite/commands.txt), [exit statuses](terminal/benchmark-suite/status.txt) |
+| Warm-up | [Warm-up result](terminal/benchmark-suite/warmup.json) |
+| Sustained load | [60-second result](terminal/benchmark-suite/sustained.json) |
+| Burst load | [30-second result](terminal/benchmark-suite/burst.json) |
+| Hot-member load | [30-second result](terminal/benchmark-suite/hot-member.json) |
+| Hot-member saturation | [120-second result](terminal/benchmark-suite/hot-member-saturation.json), [PostgreSQL waits](terminal/benchmark-suite/postgres-waits.txt) |
+| Event reconciliation | [Counters before](terminal/benchmark-suite/events-before.txt), [counters after](terminal/benchmark-suite/events-after.txt), [seed after](terminal/benchmark-suite/seed-after.txt), [raw and daily counts](terminal/benchmark-suite/database-after.json) |
+| Unit and PostgreSQL integration tests | [55 passed](terminal/benchmark-suite/tests.txt) |
+| Agent eval reference cases | [Eval output](terminal/benchmark-suite/evals.txt) |
+
+## Original submission verification
 
 | Checkpoint | Result |
 |---|---|
@@ -38,6 +52,14 @@ events after both runs.
 
 - [First 60-second demo run](terminal/demo-local/first-run.json)
 - [Repeat 60-second demo run](terminal/demo-local/repeat-run.json)
+
+## Hot-member stress rerun
+
+| Check | Evidence |
+|---|---|
+| Seed count and PostgreSQL version | [Setup](terminal/python-stress-rerun/setup.txt) |
+| 5,000 events/s and 100 reports/s for 30 seconds | [Load report](terminal/python-stress-rerun/hot-member-30s.json), [PostgreSQL wait samples](terminal/python-stress-rerun/postgres-waits-30s.txt) |
+| Same offered rates for 120 seconds | [Load report](terminal/python-stress-rerun/hot-member-120s.json), [PostgreSQL wait samples](terminal/python-stress-rerun/postgres-waits-120s.txt) |
 
 ## Earlier verification from the source project
 

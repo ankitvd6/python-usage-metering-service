@@ -1,0 +1,5 @@
+warmup exit status: 0
+sustained exit status: 0
+burst exit status: 0
+hot-member exit status: 0
+hot-member-saturation exit status: 1

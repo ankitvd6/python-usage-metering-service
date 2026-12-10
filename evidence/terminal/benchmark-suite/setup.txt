@@ -1,0 +1,12 @@
+Run started UTC: 2026-12-10T18:03:12Z
+Host: Apple M2 Pro
+Host logical CPUs: 12
+Host memory bytes: 34359738368
+Docker Server 29.5.3
+Docker Compose version v5.3.1
+Python 3.12.16
+15.20 (Debian 15.20-1.pgdg12+1)
+Completed seed days: 30
+Seeded events: 51000000
+Exclusive UTC report end date: 2026-12-10
+FastAPI, PostgreSQL, Prometheus and Grafana in Docker Compose. Load driver on the same host.

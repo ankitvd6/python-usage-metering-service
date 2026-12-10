@@ -1,0 +1,14 @@
+{
+  "postgresql_version": "PostgreSQL 15.20 (Debian 15.20-1.pgdg12+1) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit",
+  "raw_events": 52323791,
+  "personal_tenants": 10000,
+  "organization_tenants": 1000,
+  "tenant_members": 60000,
+  "reported_events": 52323791,
+  "daily_total_rows": 5359310,
+  "database_bytes": 7486520679,
+  "raw_table_and_index_bytes": 6769754112,
+  "daily_totals_and_index_bytes": 704315392,
+  "fsync": "on",
+  "synchronous_commit": "on"
+}

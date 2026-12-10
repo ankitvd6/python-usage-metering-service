@@ -1,0 +1,74 @@
+{
+  "started_at_utc": "2026-12-10T17:55:40.517280+00:00",
+  "load_profile": null,
+  "offered_duration_seconds": 120,
+  "elapsed_seconds_including_drain": 120.388,
+  "offered_events_per_second": 5000,
+  "offered_reads_per_second": 100,
+  "planned_events": 600000,
+  "accepted_events": 444990,
+  "achieved_events_per_second": 3696.31,
+  "write_profile": "hot-member",
+  "batch_size": 10,
+  "arrival_wave_size": 8,
+  "write_workers": 8,
+  "read_workers": 8,
+  "queue_capacity_per_group": 200,
+  "peak_in_flight_when_mixed": 16,
+  "report_end_date_utc_exclusive": "2026-12-11",
+  "write_p95_limit_ms": 500,
+  "read_p95_limit_ms": 250,
+  "writes": {
+    "offered_requests": 60000,
+    "finished_requests": 44499,
+    "successful_requests": 44499,
+    "errors": {},
+    "dropped_requests": 15501,
+    "peak_in_flight_requests": 8,
+    "achieved_requests_per_second": 369.63,
+    "p50_ms": 528.26,
+    "p95_ms": 767.82,
+    "p99_ms": 983.03,
+    "by_route": {
+      "record_events": {
+        "successful_requests": 44499,
+        "p50_ms": 528.26,
+        "p95_ms": 767.82,
+        "p99_ms": 983.03
+      }
+    }
+  },
+  "reads": {
+    "offered_requests": 12000,
+    "finished_requests": 12000,
+    "successful_requests": 12000,
+    "errors": {},
+    "dropped_requests": 0,
+    "peak_in_flight_requests": 8,
+    "achieved_requests_per_second": 99.68,
+    "p50_ms": 42.05,
+    "p95_ms": 123.15,
+    "p99_ms": 180.27,
+    "by_route": {
+      "organization_members_month": {
+        "successful_requests": 2400,
+        "p50_ms": 44.18,
+        "p95_ms": 129.91,
+        "p99_ms": 193.52
+      },
+      "organization_week": {
+        "successful_requests": 4800,
+        "p50_ms": 41.6,
+        "p95_ms": 122.11,
+        "p99_ms": 174.61
+      },
+      "personal_week": {
+        "successful_requests": 4800,
+        "p50_ms": 41.56,
+        "p95_ms": 119.63,
+        "p99_ms": 180.27
+      }
+    }
+  },
+  "passed": false
+}

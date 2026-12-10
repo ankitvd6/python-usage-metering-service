@@ -1,0 +1,2 @@
+usage_events_total{outcome="accepted"} 587090.0
+usage_events_total{outcome="duplicate"} 0.0
