@@ -1,0 +1,46 @@
+name: usage-metering
+
+services:
+  db:
+    image: ${POSTGRES_IMAGE:-postgres:15-bookworm}
+    environment:
+      POSTGRES_DB: usage_metering
+      POSTGRES_USER: usage_admin
+      POSTGRES_PASSWORD: usage-admin-local
+    ports:
+      - "127.0.0.1:${DATABASE_PORT:-55432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      USAGE_DATABASE_URL: postgresql://usage_demo_app:usage-app-local@db:5432/usage_metering
+      USAGE_INGEST_TOKEN: demo-ingest-token
+      USAGE_REPORT_TOKENS: >-
+        {"demo-personal-token":{"tenant_id":1,"role":"personal_owner"},
+        "demo-org-token":{"tenant_id":10001,"role":"organization_admin"},
+        "demo-org-member-token":{"tenant_id":10001,"role":"organization_member"}}
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready', timeout=2).close()"
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  postgres-data:
