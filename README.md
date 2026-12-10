@@ -16,7 +16,23 @@ and find each run's JSON result in `benchmark-results/`.
 
 For a Docker-free demo, use the [native PostgreSQL command](#run-the-demo-without-docker).
 
-## Developer guide
+For submission review, see the [design decisions](docs/design.md),
+[measured results](#measured-results), and [growth limits](#growth-limits-and-next-steps).
+
+## Tell us
+
+### How you know it's fast
+ - I am emitting metrics from my FastAPI server. Some of the key metrics I am emitting are Total duration to complete the request (`usage_http_request_duration_seconds`), number of incoming requests (`usage_http_requests_total`), events written in DB per seconds or say writes/sec (`usage_events_total`)
+
+### What would break first if traffic and data grew 10×
+ - Write throughput is the first likely limit. When I increased load, concurrent writes updated the same row in DB, started capturing the row lock and increasing wait time. With writes spread across different data rows things will improve.
+
+### Numbers you measured
+I seeded **~51 million usage events across 11,000 tenants** and ran concurrent writes and reports through FastAPI. The API and PostgreSQL 15 ran in Docker (Docker on Rancher in Macbook Pro M2 machine)
+
+Achieved different loads variations write load of 120/s, 500/s, 1,200/s and 3,500/s and recorded the P95 response times during each case
+
+## Advanced Run Guide
 
 Follow these steps when you want to run individual parts of the project,
 change the workload, or review the implementation.
@@ -165,7 +181,7 @@ and [benchmark method](docs/benchmark-method.md).
 
 One local benchmark session used **51 million seeded events across 11,000
 tenants** on PostgreSQL 15.20. The unit and PostgreSQL integration suite
-passed **55 tests**.
+passed **55 tests** during that benchmark verification.
 
 | Case | Duration | Events/s achieved | Reports/s achieved | Write p95 | Report p95 | Result |
 |---|---:|---:|---:|---:|---:|---|
@@ -179,10 +195,25 @@ dropped 17,088 write batches before sending them. Every request
 the driver sent succeeded. The p95 figures include time in the driver's
 queue.
 
-See the [performance report](docs/performance.md) for the test setup, query
-plans, and the likely limits at 10× data and traffic. The
-[verification index](evidence/checkpoints.md) links to the raw results and
-earlier runs.
+The [performance report](docs/performance.md) describes the test setup and
+query plans. The [verification index](evidence/checkpoints.md) links to
+the raw results and earlier runs.
+
+### Growth limits and next steps
+
+The first observed limit was write throughput for one busy member.
+Concurrent transactions updated the same rows and PostgreSQL
+recorded transaction lock waits. With traffic spread across tenants and
+510 million events, the expected first limit is PostgreSQL write
+throughput as the event index grows and commits generate more transaction
+log traffic. The 510-million-event case is an estimate.
+[Performance analysis](docs/performance.md#first-likely-limit-at-10-data)
+
+With more time, I would run a multi-hour test on a 510-million-event
+fixture with a separate load generator and measure lock waits, log flushes,
+and connection pool waits. For production, I would connect the SaaS identity
+provider and verify delivery lag through the producer's outbox.
+[Design follow-ups](docs/design.md#with-more-time)
 
 ### Design and review notes
 
