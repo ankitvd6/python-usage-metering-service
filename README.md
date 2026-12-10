@@ -53,21 +53,17 @@ round trip.
 | [Sustained load](evidence/terminal/benchmark-suite/sustained.json) | 60 s | 120 | 10 | 33.95 ms | 33.31 ms | Passed |
 | [Burst load](evidence/terminal/benchmark-suite/burst.json) | 30 s | 500 | 10 | 33.25 ms | 37.43 ms | Passed |
 | [Hot-member load](evidence/terminal/benchmark-suite/hot-member.json) | 30 s | 1,200 | 100 | 225.17 ms | 229.46 ms | Passed |
-| [Hot-member saturation](evidence/terminal/benchmark-suite/hot-member-saturation.json) | 120 s | 3,565.56 | 99.71 | 851.13 ms | 166.73 ms | Missed target |
+| [Hot-member saturation](evidence/terminal/benchmark-suite/hot-member-saturation.json) | 120 s | ~3,500 | ~100 | 851.13 ms | 166.73 ms | Missed target |
 
 At 5,000 offered events/s to one member, the driver dropped 17,088 write
 batches before sending them. Every request sent succeeded. PostgreSQL's
 raw and daily event counts agreed at **52,323,791** after the suite.
 [Performance report](docs/performance.md) · [Verification evidence](evidence/checkpoints.md)
 
-### Growth limits and extra time
+### Growth limits 
 
 The first observed limit was write throughput for one busy member.
 Concurrent writes updated the same daily totals rows, and PostgreSQL
 recorded transaction lock waits. At 510 million events, a larger index
 and more transaction log writes would likely put pressure on the
 single PostgreSQL writer. That scale is an estimate.
-
-With more time, I'd run a multi-hour test on a 510-million-event fixture
-with a separate load generator and measure locks, log flushes, and
-connection pool waits. [Design follow-ups](docs/design.md#with-more-time)
