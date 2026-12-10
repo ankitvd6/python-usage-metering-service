@@ -1,0 +1,25 @@
+Command: .venv/bin/python -m tools.seed --days 1 --end-date 2026-12-09
+Purpose: Prove the seed reuses a committed date and reconcile the event count after the load tests.
+Wed Dec  9 06:58:25 UTC 2026
+<project>
+2026-12-08: already committed (1,700,000 events)
+Counting stored rows and comparing daily totals. This scans the dataset.
+{
+  "start_date_utc_inclusive": "2026-12-08",
+  "end_date_utc_exclusive": "2026-12-09",
+  "seeded_window_events": 1700000,
+  "new_events": 0,
+  "elapsed_seconds_including_verification": 3.23,
+  "postgresql_version": "PostgreSQL 15.20 on aarch64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.0.13.5), 64-bit",
+  "raw_events": 51208440,
+  "personal_tenants": 10000,
+  "organization_tenants": 1000,
+  "tenant_members": 60000,
+  "reported_events": 51208440,
+  "daily_total_rows": 5357511,
+  "database_bytes": 7334649191,
+  "raw_table_and_index_bytes": 6618218496,
+  "daily_totals_and_index_bytes": 703873024,
+  "fsync": "on",
+  "synchronous_commit": "on"
+}

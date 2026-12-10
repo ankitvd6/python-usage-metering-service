@@ -1,0 +1,20 @@
+Purpose: Verify the final submission source, local documentation links, and cited review evidence.
+Commands: ruff check, ruff format --check, project-mode evals, and local Markdown link validation.
+All checks passed!
+13 files already formatted
+        Evaluation Summary: replay_agent_answer
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━┓
+┃ Case ID                     ┃ Assertions ┃ Duration ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━┩
+│ tenant_isolation            │ ✔✔         │    1.3ms │
+├─────────────────────────────┼────────────┼──────────┤
+│ atomic_retries              │ ✔✔         │    1.4ms │
+├─────────────────────────────┼────────────┼──────────┤
+│ measured_capacity           │ ✔✔         │    1.4ms │
+├─────────────────────────────┼────────────┼──────────┤
+│ startup_and_scale_reasoning │ ✔✔         │    1.6ms │
+├─────────────────────────────┼────────────┼──────────┤
+│ Averages                    │ 100.0% ✔   │    1.4ms │
+└─────────────────────────────┴────────────┴──────────┘
+Project mode grades citations and source coverage. A human checks each finding and verdict.
+All local documentation links resolve.

@@ -1,0 +1,98 @@
+{
+  "tenant_isolation": {
+    "verdict": "verified",
+    "finding": "The API checks the report token's tenant and role. A personal owner can read account totals. Member detail requires an organization administrator for that organization. PostgreSQL limits the runtime connection to the request tenant. Tests cover cross-tenant API denial, database filtering, and the absence of context after the transaction.",
+    "evidence": [
+      {
+        "path": "usage_metering/api.py",
+        "quote": "if principal is not None and principal.tenant_id == tenant_id:\n        if principal.role == \"organization_admin\":\n            return \"organization\"\n        if principal.role == \"personal_owner\" and not members:\n            return \"personal\""
+      },
+      {
+        "path": "db/001-schema.sql",
+        "quote": "CREATE POLICY access_request_daily_usage ON daily_usage TO usage_app\n    USING (tenant_id = nullif(current_setting('usage.tenant_id', true), '')::integer);"
+      },
+      {
+        "path": "tests/integration/test_usage_api.py",
+        "quote": "assert visible_events == [(test_tenants.personal,)]\n            assert visible_rollups == [(test_tenants.personal,)]"
+      },
+      {
+        "path": "evidence/terminal/test-postgresql-15.txt",
+        "quote": "48 passed in 1.97s\nPytest exit status: 0"
+      }
+    ]
+  },
+  "atomic_retries": {
+    "verdict": "verified",
+    "finding": "Eight overlapping writes that share one event ID accept nine events in total, record seven retries, and report the exact quantity. A changed value for an existing ID returns 409. The test then resubmits the new event from the rejected batch and confirms that it is still new. The database wraps raw inserts and daily totals in one transaction.",
+    "evidence": [
+      {
+        "path": "tests/integration/test_usage_api.py",
+        "quote": "assert sum(result[\"accepted\"] for result in responses) == concurrent_writers + 1\n    assert sum(result[\"duplicates\"] for result in responses) == concurrent_writers - 1"
+      },
+      {
+        "path": "tests/integration/test_usage_api.py",
+        "quote": "assert rejected_batch.status_code == 409\n    assert read_usage(client, tenant_id, PERSONAL_OWNER_TOKEN).json()[\"totals\"] == [\n        api_request_total(4, 1),\n    ]\n    assert record_events(client, tenant_id, new_event).json() == {\n        \"accepted\": 1,\n        \"duplicates\": 0,"
+      },
+      {
+        "path": "usage_metering/database.py",
+        "quote": "with tenant_connection(pool, tenant_id) as connection:\n        new_events = insert_new_events(connection, tenant_id, events)\n        if new_events:\n            add_events_to_daily_usage(connection, tenant_id, new_events)"
+      },
+      {
+        "path": "evidence/terminal/test-postgresql-17.txt",
+        "quote": "48 passed in 1.89s\nPytest exit status: 0"
+      }
+    ]
+  },
+  "measured_capacity": {
+    "verdict": "verified",
+    "finding": "The 30-day seed added 51,000,000 events across 11,000 tenants. The raw and report counts both reached 51,000,360. On the seeded PostgreSQL 15 stack, the 60-second sustained run reached 120 events/s and 10 reads/s. Write/read p95 were 29.68/29.19 ms and p99 were 36.88/35.42 ms. The 30-second burst reached 500 events/s and 10 reads/s, with p95 27.41/30.76 ms and p99 30.34/42.42 ms. Both runs observed eight simultaneous requests while reads and writes overlapped. Both recorded zero errors, zero dropped requests, and passed their latency thresholds.",
+    "evidence": [
+      {
+        "path": "evidence/terminal/seed-50m.txt",
+        "quote": "\"raw_events\": 51000360,\n  \"personal_tenants\": 10000,\n  \"organization_tenants\": 1000,\n  \"tenant_members\": 60000,\n  \"reported_events\": 51000360"
+      },
+      {
+        "path": "evidence/terminal/load-sustained.json",
+        "quote": "\"offered_duration_seconds\": 60,\n  \"elapsed_seconds_including_drain\": 60,\n  \"offered_events_per_second\": 120,\n  \"offered_reads_per_second\": 10,\n  \"planned_events\": 7200,\n  \"accepted_events\": 7200,\n  \"achieved_events_per_second\": 120.0"
+      },
+      {
+        "path": "evidence/terminal/load-sustained.json",
+        "quote": "\"errors\": {},\n    \"dropped_requests\": 0,\n    \"peak_in_flight_requests\": 4,\n    \"achieved_requests_per_second\": 10.0,\n    \"p50_ms\": 16.71,\n    \"p95_ms\": 29.19,\n    \"p99_ms\": 35.42"
+      },
+      {
+        "path": "evidence/terminal/load-burst.json",
+        "quote": "\"offered_duration_seconds\": 30,\n  \"elapsed_seconds_including_drain\": 30,\n  \"offered_events_per_second\": 500,\n  \"offered_reads_per_second\": 10,\n  \"planned_events\": 15000,\n  \"accepted_events\": 15000,\n  \"achieved_events_per_second\": 500.0"
+      },
+      {
+        "path": "evidence/terminal/load-burst.json",
+        "quote": "\"errors\": {},\n    \"dropped_requests\": 0,\n    \"peak_in_flight_requests\": 4,\n    \"achieved_requests_per_second\": 10.0,\n    \"p50_ms\": 23.11,\n    \"p95_ms\": 30.76,\n    \"p99_ms\": 42.42"
+      }
+    ]
+  },
+  "startup_and_scale_reasoning": {
+    "verdict": "verified",
+    "finding": "Compose created a fresh database volume, built the API image, and reported both services healthy after one launch command. This host needed a base image pull from the ECR Public mirror after a Docker Hub certificate error. The design follows a completed event from the producer to the commit and report. It predicts row-lock waits for traffic concentrated on one member, and transaction log and index pressure when distributed traffic and retained data grow. These are hypotheses for a larger test.",
+    "evidence": [
+      {
+        "path": "README.md",
+        "quote": "docker compose up --build --wait"
+      },
+      {
+        "path": "evidence/terminal/compose-start.txt",
+        "quote": "Container usage-metering-db-1 Healthy\n Container usage-metering-api-1 Healthy"
+      },
+      {
+        "path": "evidence/terminal/compose-start.txt",
+        "quote": "Host preparation: official base images pulled from the Docker Official Images mirror in ECR Public after a Docker Hub certificate error."
+      },
+      {
+        "path": "docs/design.md",
+        "quote": "The API acknowledges the batch after\n   PostgreSQL commits. If the sender misses the response, it sends the same IDs."
+      },
+      {
+        "path": "docs/design.md",
+        "quote": "At 10\u00d7 traffic from one busy tenant, writers can queue on the same\nmember/day/metric rows. At 10\u00d7 uniformly distributed traffic and retained data,\nthe single PostgreSQL writer must maintain a much larger event index and flush\nmore transaction log data."
+      }
+    ]
+  }
+}

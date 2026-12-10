@@ -1,0 +1,9 @@
+Purpose: Sample PostgreSQL waits during the 5,000-events/s hot-member run.
+Command: .venv/bin/python /private/tmp/usage-sample-hot-write-waits.py
+2026-12-09T06:57:51.674728+00:00
+<project>
+Samples: 150. Samples with a database wait: 7.
+IO/WALWrite: 4 sampled connections
+Lock/transactionid: 4 sampled connections
+Client/ClientRead: 1 sampled connections
+Cluster-wide WAL bytes added during sampling: 50784191

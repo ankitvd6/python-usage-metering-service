@@ -1,0 +1,133 @@
+Purpose: Build with locked dependencies and start a fresh API and PostgreSQL.
+Commands: uv sync --locked --group evals; API_PORT=18000 DATABASE_PORT=55452 docker compose -p python-usage-metering-submission up --build --wait
+Thu Dec 10 03:05:13 UTC 2026
+Using CPython 3.12.6 interpreter at: /opt/homebrew/opt/python@3.12/bin/python3.12
+Creating virtual environment at: .venv
+Resolved 43 packages in 5ms
+Downloading psycopg-binary (3.9MiB)
+Downloading pygments (1.2MiB)
+Downloading pydantic-ai-slim (3.4MiB)
+Downloading pydantic-core (2.0MiB)
+Downloading ruff (9.1MiB)
+ Downloading pygments
+ Downloading pydantic-core
+ Downloading pydantic-ai-slim
+ Downloading psycopg-binary
+ Downloading ruff
+Prepared 39 packages in 5.27s
+Installed 39 packages in 92ms
+ + annotated-doc==0.0.7
+ + annotated-types==0.8.0
+ + anyio==4.16.0
+ + certifi==2026.11.20
+ + click==8.5.1
+ + fastapi==0.166.0
+ + genai-prices==0.3.0
+ + griffelib==2.4.1
+ + h11==0.16.0
+ + httpcore==1.0.9
+ + httpcore2==2.18.1
+ + httpx==0.29.0
+ + httpx2==2.18.1
+ + idna==3.21
+ + iniconfig==2.3.1
+ + logfire-api==6.2.0
+ + markdown-it-py==4.3.0
+ + mdurl==0.1.2
+ + opentelemetry-api==1.46.1
+ + packaging==26.4
+ + pluggy==1.7.0
+ + psycopg==3.3.10
+ + psycopg-binary==3.3.10
+ + psycopg-pool==3.3.4
+ + pydantic==2.14.4
+ + pydantic-ai-slim==2.80.0
+ + pydantic-core==2.50.5
+ + pydantic-evals==2.80.0
+ + pydantic-graph==2.80.0
+ + pygments==2.21.0
+ + pytest==9.2.0
+ + pyyaml==6.0.4
+ + rich==15.0.0
+ + ruff==0.17.6
+ + starlette==1.10.0
+ + truststore==0.10.5
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.5
+ + uvicorn==0.56.0
+ Image python-usage-metering-submission-api Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 610B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 536B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.12-slim-bookworm
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 149B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64
+#5 resolve docker.io/library/python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64 0.0s done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 112.73kB done
+#6 DONE 0.0s
+
+#7 [2/6] WORKDIR /app
+#7 CACHED
+
+#8 [3/6] RUN pip install --no-cache-dir uv==0.8.13     && useradd --uid 10001 --no-create-home usage
+#8 CACHED
+
+#9 [4/6] COPY pyproject.toml uv.lock ./
+#9 CACHED
+
+#10 [5/6] RUN uv sync --locked --no-dev
+#10 CACHED
+
+#11 [6/6] COPY usage_metering ./usage_metering
+#11 DONE 0.0s
+
+#12 exporting to image
+#12 exporting layers 0.0s done
+#12 exporting manifest sha256:3b71329a4986f0d06a21ed93982862952eff7683e327e99d37452a2b7a108747 done
+#12 exporting config sha256:954dfb9737acf4b5b55e97e70a50da9540c1d940abc17001a7be66d4ff4510ce done
+#12 exporting attestation manifest sha256:e1691ccca5a208a31162dbd238738987e37d548c25c353a45026e48df114b31f
+#12 exporting attestation manifest sha256:e1691ccca5a208a31162dbd238738987e37d548c25c353a45026e48df114b31f done
+#12 exporting manifest list sha256:adb3bc23619d77b38b94b9cac7e8f13a2d4f0dbed3a5fe01e5675cb1aff23eb2 done
+#12 naming to docker.io/library/python-usage-metering-submission-api:latest done
+#12 unpacking to docker.io/library/python-usage-metering-submission-api:latest 0.0s done
+#12 DONE 0.1s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image python-usage-metering-submission-api Built
+ Network python-usage-metering-submission_default Creating
+ Network python-usage-metering-submission_default Created
+ Volume python-usage-metering-submission_postgres-data Creating
+ Volume python-usage-metering-submission_postgres-data Created
+ Container python-usage-metering-submission-db-1 Creating
+ Container python-usage-metering-submission-db-1 Created
+ Container python-usage-metering-submission-api-1 Creating
+ Container python-usage-metering-submission-api-1 Created
+ Container python-usage-metering-submission-db-1 Starting
+ Container python-usage-metering-submission-db-1 Started
+ Container python-usage-metering-submission-db-1 Waiting
+ Container python-usage-metering-submission-db-1 Healthy
+ Container python-usage-metering-submission-api-1 Starting
+ Container python-usage-metering-submission-api-1 Started
+ Container python-usage-metering-submission-api-1 Waiting
+ Container python-usage-metering-submission-db-1 Waiting
+ Container python-usage-metering-submission-db-1 Healthy
+ Container python-usage-metering-submission-api-1 Healthy
+NAME                                     IMAGE                                  COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+python-usage-metering-submission-api-1   python-usage-metering-submission-api   "uvicorn usage_meter…"   api       6 seconds ago   Up 2 seconds (healthy)   127.0.0.1:18000->8000/tcp
+python-usage-metering-submission-db-1    postgres:15-bookworm                   "docker-entrypoint.s…"   db        6 seconds ago   Up 5 seconds (healthy)   127.0.0.1:55452->5432/tcp
+postgres (PostgreSQL) 15.20 (Debian 15.20-1.pgdg12+1)
+{"status":"ready"}

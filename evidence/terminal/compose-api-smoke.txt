@@ -1,0 +1,8 @@
+Command: .venv/bin/python with HTTPX against localhost:8000
+Purpose: Verify Compose creates a usable service. Exercise initial write, identical replay, permitted read, and forbidden cross-tenant read.
+Wed Dec  9 06:46:10 UTC 2026
+<project>
+POST /v1/tenants/1/events 200 {'accepted': 1, 'duplicates': 0}
+POST /v1/tenants/1/events 200 {'accepted': 0, 'duplicates': 1}
+GET /v1/tenants/1/usage 200 {'start_date': '2026-12-08', 'end_date': '2026-12-09', 'tenant_id': 1, 'totals': [{'metric': 'api_requests', 'unit': 'request', 'quantity': 3, 'event_count': 1}]}
+GET /v1/tenants/10001/usage 403 {'detail': 'This token cannot read the requested report.'}

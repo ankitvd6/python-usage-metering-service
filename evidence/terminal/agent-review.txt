@@ -1,0 +1,28 @@
+Purpose: Check this review against the actual project files and benchmark logs.
+Command: uv run --group evals --locked python -m evals.review --answers evidence/agent-review.json --project .
+Wed Dec  9 06:58:44 UTC 2026
+<project>
+        Evaluation Summary: replay_agent_answer
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━┓
+┃ Case ID                     ┃ Assertions ┃ Duration ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━┩
+│ tenant_isolation            │ ✔✔         │    1.2ms │
+├─────────────────────────────┼────────────┼──────────┤
+│ atomic_retries              │ ✔✔         │    1.3ms │
+├─────────────────────────────┼────────────┼──────────┤
+│ measured_capacity           │ ✔✔         │    700µs │
+├─────────────────────────────┼────────────┼──────────┤
+│ startup_and_scale_reasoning │ ✔✔         │    883µs │
+├─────────────────────────────┼────────────┼──────────┤
+│ Averages                    │ 100.0% ✔   │    1.0ms │
+└─────────────────────────────┴────────────┴──────────┘
+Project mode grades citations and source coverage. A human checks each finding and verdict.
+Grader exit status: 0
+
+Purpose: Confirm that the load-test API reads a historical day from the seed.
+Command: curl --max-time 4 -fsS -H 'Authorization: Bearer demo-org-token' 'http://127.0.0.1:58000/v1/tenants/10001/usage?start_date=2026-11-09&end_date=2026-11-10'
+{"start_date":"2026-11-09","end_date":"2026-11-10","tenant_id":10001,"totals":[{"metric":"api_requests","unit":"request","quantity":3251,"event_count":1573},{"metric":"compute_time","unit":"millisecond","quantity":22639213,"event_count":451},{"metric":"storage_written","unit":"byte","quantity":836899409,"event_count":226}]}
+Historical read exit status: 0
+The three event counts sum to 2,250, matching the seed for 50 members with 45 events per member on the checked day.
+
+Additional benchmark observation: evidence/terminal/load-hot-burst.json records a failed 5,000 events/s hot-member run. The generator dropped 72 write batches before HTTP. Both required spread-load runs passed.

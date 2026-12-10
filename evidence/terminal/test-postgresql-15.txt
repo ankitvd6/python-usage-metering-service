@@ -1,0 +1,9 @@
+Purpose: Run the full usage metering test suite against the isolated PostgreSQL 15 test database.
+Wed Dec  9 06:41:05 UTC 2026
+<project>
+Command: .venv/bin/python -m pytest -q -ra
+PostgreSQL 15.20 on aarch64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.0.13.5), 64-bit
+Python 3.12.6
+................................................                         [100%]
+48 passed in 1.97s
+Pytest exit status: 0

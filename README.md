@@ -1,6 +1,72 @@
 # Python Usage Metering Service
 
-FastAPI and PostgreSQL service for recording and reporting usage by SaaS tenant.
-This repository starts with the [requirements](specs/NOJIRA-usage-metering/prd.md),
-[API and data contract](specs/NOJIRA-usage-metering/spec.md), and
-[acceptance checks](specs/NOJIRA-usage-metering/acceptance.md).
+The SaaS backend records completed work. Personal account owners can read
+their totals. Organization administrators can also read totals by member.
+The service uses FastAPI, Python 3.12, and PostgreSQL 15 or later.
+
+## Start locally
+
+Run this from the project folder with Docker and Docker Compose installed.
+
+```sh
+docker compose up --build --wait
+```
+
+This starts PostgreSQL, creates the schema and demo accounts, and waits for
+the API to be ready. Open the [local API reference](http://127.0.0.1:8000/docs).
+The Compose credentials are for local development.
+
+```sh
+curl -fsS -X POST http://127.0.0.1:8000/v1/tenants/1/events \
+  -H 'Authorization: Bearer demo-ingest-token' \
+  -H 'Content-Type: application/json' \
+  --data '{"events":[{"event_id":"7d465c55-8531-4cb5-b052-718e07c0817d","member_id":1,"occurred_at":"2026-12-09T08:00:00Z","metric":"api_requests","quantity":3}]}'
+```
+
+This submits one completed event. Repeat the command to verify that a replay
+returns `"accepted":0` and `"duplicates":1`.
+
+```sh
+curl -fsS 'http://127.0.0.1:8000/v1/tenants/1/usage?start_date=2026-12-09&end_date=2026-12-10' \
+  -H 'Authorization: Bearer demo-personal-token'
+```
+
+This reads the personal tenant's total for one UTC day. Tenant `10001` uses
+`demo-org-token` for its total and member reports. The end date is exclusive.
+
+## Key decisions
+
+- PostgreSQL gives each tenant and event UUID one durable record. The service
+  counts an identical retry once and rejects a changed payload for the same ID.
+- The service saves new events and updates the daily totals in one transaction.
+  Reports sum those stored totals. Successful writes are visible immediately
+  to the next report.
+- A report token fixes the tenant and role. PostgreSQL also restricts the
+  runtime connection to the request tenant.
+- The HTTP API accepts 1–500 events per write and 1–31 UTC days per report.
+
+Read the [design and business flow](docs/design.md), [verification commands](docs/verification.md),
+and [benchmark method](docs/benchmark-method.md).
+
+## Measured results
+
+A fresh Docker Compose run verified **51 million generated events across
+11,000 tenants** and passed **48 tests** on PostgreSQL 15.20.
+
+| Workload | Events/s achieved | Reports/s achieved | Write p95 | Report p95 | Result |
+|---|---:|---:|---:|---:|---|
+| Sustained | 120 | 10 | 34.95 ms | 34.52 ms | Passed |
+| Burst | 500 | 10 | 34.75 ms | 40.19 ms | Passed |
+| One busy member | 1,200 | 100 | 34.80 ms | 38.36 ms | Passed |
+| One busy member, burst | 3,385.1 | 98.87 | 735.15 ms | 136.70 ms | Missed target |
+
+The 5,000-events/s stress profile recorded 4,729 dropped write batches and 0 request errors. The write path is the first likely service-side limit as traffic and data grow.
+Read the [performance report](docs/performance.md) for the measured setup, the
+10× estimate, and the query plans. See the [verification index](evidence/checkpoints.md)
+for the raw results.
+
+## Design and review notes
+
+The [specification](specs/NOJIRA-usage-metering/spec.md) defines the API and data rules.
+The [project principles](.specify/memory/constitution.md) explain how we balance
+readability and correctness. Each commit groups one step of the assignment handoff.

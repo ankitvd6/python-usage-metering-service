@@ -1,0 +1,393 @@
+Purpose: Measure concurrent HTTP writes and reports after the full PostgreSQL 15 seed.
+<project>
+Wed Dec  9 06:55:44 UTC 2026
+      Model Name: MacBook Pro
+      Chip: Apple M2 Pro
+      Total Number of Cores: 12 (8 Performance and 4 Efficiency)
+      Memory: 32 GB
+Python 3.12.6
+
+Command: .venv/bin/python -m tools.load_test --base-url http://127.0.0.1:58000 --duration 5 --events-per-second 120 --reads-per-second 10 --arrival-wave-size 4 --output evidence/terminal/load-warmup.json
+Wed Dec  9 06:55:44 UTC 2026
+{
+  "started_at_utc": "2026-12-09T06:55:45.741057+00:00",
+  "offered_duration_seconds": 5,
+  "elapsed_seconds_including_drain": 5,
+  "offered_events_per_second": 120,
+  "offered_reads_per_second": 10,
+  "planned_events": 600,
+  "accepted_events": 600,
+  "achieved_events_per_second": 120.0,
+  "write_profile": "spread",
+  "batch_size": 10,
+  "arrival_wave_size": 4,
+  "write_workers": 8,
+  "read_workers": 8,
+  "queue_capacity_per_group": 200,
+  "peak_in_flight_when_mixed": 8,
+  "report_end_date_utc_exclusive": "2026-12-10",
+  "write_p95_limit_ms": 500,
+  "read_p95_limit_ms": 250,
+  "writes": {
+    "offered_requests": 60,
+    "finished_requests": 60,
+    "successful_requests": 60,
+    "errors": {},
+    "dropped_requests": 0,
+    "peak_in_flight_requests": 4,
+    "achieved_requests_per_second": 12.0,
+    "p50_ms": 18.99,
+    "p95_ms": 123.8,
+    "p99_ms": 135.22,
+    "by_route": {
+      "record_events": {
+        "successful_requests": 60,
+        "p50_ms": 18.99,
+        "p95_ms": 123.8,
+        "p99_ms": 135.22
+      }
+    }
+  },
+  "reads": {
+    "offered_requests": 50,
+    "finished_requests": 50,
+    "successful_requests": 50,
+    "errors": {},
+    "dropped_requests": 0,
+    "peak_in_flight_requests": 4,
+    "achieved_requests_per_second": 10.0,
+    "p50_ms": 13.39,
+    "p95_ms": 123.66,
+    "p99_ms": 124.43,
+    "by_route": {
+      "organization_members_month": {
+        "successful_requests": 10,
+        "p50_ms": 14.99,
+        "p95_ms": 21.88,
+        "p99_ms": 21.88
+      },
+      "organization_week": {
+        "successful_requests": 20,
+        "p50_ms": 12.79,
+        "p95_ms": 123.49,
+        "p99_ms": 123.66
+      },
+      "personal_week": {
+        "successful_requests": 20,
+        "p50_ms": 12.88,
+        "p95_ms": 123.97,
+        "p99_ms": 124.43
+      }
+    }
+  },
+  "passed": true
+}
+Benchmark exit status: 0
+
+Command: .venv/bin/python -m tools.load_test --base-url http://127.0.0.1:58000 --duration 60 --events-per-second 120 --reads-per-second 10 --arrival-wave-size 4 --output evidence/terminal/load-sustained.json
+Wed Dec  9 06:55:50 UTC 2026
+{
+  "started_at_utc": "2026-12-09T06:55:50.963952+00:00",
+  "offered_duration_seconds": 60,
+  "elapsed_seconds_including_drain": 60,
+  "offered_events_per_second": 120,
+  "offered_reads_per_second": 10,
+  "planned_events": 7200,
+  "accepted_events": 7200,
+  "achieved_events_per_second": 120.0,
+  "write_profile": "spread",
+  "batch_size": 10,
+  "arrival_wave_size": 4,
+  "write_workers": 8,
+  "read_workers": 8,
+  "queue_capacity_per_group": 200,
+  "peak_in_flight_when_mixed": 8,
+  "report_end_date_utc_exclusive": "2026-12-10",
+  "write_p95_limit_ms": 500,
+  "read_p95_limit_ms": 250,
+  "writes": {
+    "offered_requests": 720,
+    "finished_requests": 720,
+    "successful_requests": 720,
+    "errors": {},
+    "dropped_requests": 0,
+    "peak_in_flight_requests": 4,
+    "achieved_requests_per_second": 12.0,
+    "p50_ms": 19.21,
+    "p95_ms": 29.68,
+    "p99_ms": 36.88,
+    "by_route": {
+      "record_events": {
+        "successful_requests": 720,
+        "p50_ms": 19.21,
+        "p95_ms": 29.68,
+        "p99_ms": 36.88
+      }
+    }
+  },
+  "reads": {
+    "offered_requests": 600,
+    "finished_requests": 600,
+    "successful_requests": 600,
+    "errors": {},
+    "dropped_requests": 0,
+    "peak_in_flight_requests": 4,
+    "achieved_requests_per_second": 10.0,
+    "p50_ms": 16.71,
+    "p95_ms": 29.19,
+    "p99_ms": 35.42,
+    "by_route": {
+      "organization_members_month": {
+        "successful_requests": 120,
+        "p50_ms": 18.42,
+        "p95_ms": 24.0,
+        "p99_ms": 25.77
+      },
+      "organization_week": {
+        "successful_requests": 240,
+        "p50_ms": 16.68,
+        "p95_ms": 30.29,
+        "p99_ms": 37.76
+      },
+      "personal_week": {
+        "successful_requests": 240,
+        "p50_ms": 15.81,
+        "p95_ms": 29.86,
+        "p99_ms": 36.69
+      }
+    }
+  },
+  "passed": true
+}
+Benchmark exit status: 0
+
+Command: .venv/bin/python -m tools.load_test --base-url http://127.0.0.1:58000 --duration 30 --events-per-second 500 --reads-per-second 10 --arrival-wave-size 4 --output evidence/terminal/load-burst.json
+Wed Dec  9 06:56:50 UTC 2026
+{
+  "started_at_utc": "2026-12-09T06:56:51.012233+00:00",
+  "offered_duration_seconds": 30,
+  "elapsed_seconds_including_drain": 30,
+  "offered_events_per_second": 500,
+  "offered_reads_per_second": 10,
+  "planned_events": 15000,
+  "accepted_events": 15000,
+  "achieved_events_per_second": 500.0,
+  "write_profile": "spread",
+  "batch_size": 10,
+  "arrival_wave_size": 4,
+  "write_workers": 8,
+  "read_workers": 8,
+  "queue_capacity_per_group": 200,
+  "peak_in_flight_when_mixed": 8,
+  "report_end_date_utc_exclusive": "2026-12-10",
+  "write_p95_limit_ms": 500,
+  "read_p95_limit_ms": 250,
+  "writes": {
+    "offered_requests": 1500,
+    "finished_requests": 1500,
+    "successful_requests": 1500,
+    "errors": {},
+    "dropped_requests": 0,
+    "peak_in_flight_requests": 4,
+    "achieved_requests_per_second": 50.0,
+    "p50_ms": 17.11,
+    "p95_ms": 27.41,
+    "p99_ms": 30.34,
+    "by_route": {
+      "record_events": {
+        "successful_requests": 1500,
+        "p50_ms": 17.11,
+        "p95_ms": 27.41,
+        "p99_ms": 30.34
+      }
+    }
+  },
+  "reads": {
+    "offered_requests": 300,
+    "finished_requests": 300,
+    "successful_requests": 300,
+    "errors": {},
+    "dropped_requests": 0,
+    "peak_in_flight_requests": 4,
+    "achieved_requests_per_second": 10.0,
+    "p50_ms": 23.11,
+    "p95_ms": 30.76,
+    "p99_ms": 42.42,
+    "by_route": {
+      "organization_members_month": {
+        "successful_requests": 60,
+        "p50_ms": 25.82,
+        "p95_ms": 31.2,
+        "p99_ms": 32.14
+      },
+      "organization_week": {
+        "successful_requests": 120,
+        "p50_ms": 22.48,
+        "p95_ms": 29.42,
+        "p99_ms": 43.43
+      },
+      "personal_week": {
+        "successful_requests": 120,
+        "p50_ms": 22.56,
+        "p95_ms": 29.16,
+        "p99_ms": 42.42
+      }
+    }
+  },
+  "passed": true
+}
+Benchmark exit status: 0
+
+Command: .venv/bin/python -m tools.load_test --base-url http://127.0.0.1:58000 --duration 30 --events-per-second 1200 --reads-per-second 100 --write-profile hot-member --arrival-wave-size 8 --output evidence/terminal/load-hot-member.json
+Wed Dec  9 06:57:21 UTC 2026
+{
+  "started_at_utc": "2026-12-09T06:57:21.336869+00:00",
+  "offered_duration_seconds": 30,
+  "elapsed_seconds_including_drain": 30,
+  "offered_events_per_second": 1200,
+  "offered_reads_per_second": 100,
+  "planned_events": 36000,
+  "accepted_events": 36000,
+  "achieved_events_per_second": 1200.0,
+  "write_profile": "hot-member",
+  "batch_size": 10,
+  "arrival_wave_size": 8,
+  "write_workers": 8,
+  "read_workers": 8,
+  "queue_capacity_per_group": 200,
+  "peak_in_flight_when_mixed": 16,
+  "report_end_date_utc_exclusive": "2026-12-10",
+  "write_p95_limit_ms": 500,
+  "read_p95_limit_ms": 250,
+  "writes": {
+    "offered_requests": 3600,
+    "finished_requests": 3600,
+    "successful_requests": 3600,
+    "errors": {},
+    "dropped_requests": 0,
+    "peak_in_flight_requests": 8,
+    "achieved_requests_per_second": 120.0,
+    "p50_ms": 18.06,
+    "p95_ms": 29.89,
+    "p99_ms": 35.9,
+    "by_route": {
+      "record_events": {
+        "successful_requests": 3600,
+        "p50_ms": 18.06,
+        "p95_ms": 29.89,
+        "p99_ms": 35.9
+      }
+    }
+  },
+  "reads": {
+    "offered_requests": 3000,
+    "finished_requests": 3000,
+    "successful_requests": 3000,
+    "errors": {},
+    "dropped_requests": 0,
+    "peak_in_flight_requests": 8,
+    "achieved_requests_per_second": 100.0,
+    "p50_ms": 16.64,
+    "p95_ms": 32.95,
+    "p99_ms": 39.16,
+    "by_route": {
+      "organization_members_month": {
+        "successful_requests": 600,
+        "p50_ms": 19.38,
+        "p95_ms": 28.65,
+        "p99_ms": 32.47
+      },
+      "organization_week": {
+        "successful_requests": 1200,
+        "p50_ms": 15.63,
+        "p95_ms": 34.1,
+        "p99_ms": 39.51
+      },
+      "personal_week": {
+        "successful_requests": 1200,
+        "p50_ms": 16.36,
+        "p95_ms": 33.16,
+        "p99_ms": 39.3
+      }
+    }
+  },
+  "passed": true
+}
+Benchmark exit status: 0
+
+Command: .venv/bin/python -m tools.load_test --base-url http://127.0.0.1:58000 --duration 30 --events-per-second 5000 --reads-per-second 100 --write-profile hot-member --arrival-wave-size 8 --output evidence/terminal/load-hot-burst.json
+Wed Dec  9 06:57:51 UTC 2026
+{
+  "started_at_utc": "2026-12-09T06:57:51.662950+00:00",
+  "offered_duration_seconds": 30,
+  "elapsed_seconds_including_drain": 30.033,
+  "offered_events_per_second": 5000,
+  "offered_reads_per_second": 100,
+  "planned_events": 150000,
+  "accepted_events": 149280,
+  "achieved_events_per_second": 4970.48,
+  "write_profile": "hot-member",
+  "batch_size": 10,
+  "arrival_wave_size": 8,
+  "write_workers": 8,
+  "read_workers": 8,
+  "queue_capacity_per_group": 200,
+  "peak_in_flight_when_mixed": 16,
+  "report_end_date_utc_exclusive": "2026-12-10",
+  "write_p95_limit_ms": 500,
+  "read_p95_limit_ms": 250,
+  "writes": {
+    "offered_requests": 15000,
+    "finished_requests": 14928,
+    "successful_requests": 14928,
+    "errors": {},
+    "dropped_requests": 72,
+    "peak_in_flight_requests": 8,
+    "achieved_requests_per_second": 497.05,
+    "p50_ms": 88.9,
+    "p95_ms": 422.14,
+    "p99_ms": 454.63,
+    "by_route": {
+      "record_events": {
+        "successful_requests": 14928,
+        "p50_ms": 88.9,
+        "p95_ms": 422.14,
+        "p99_ms": 454.63
+      }
+    }
+  },
+  "reads": {
+    "offered_requests": 3000,
+    "finished_requests": 3000,
+    "successful_requests": 3000,
+    "errors": {},
+    "dropped_requests": 0,
+    "peak_in_flight_requests": 8,
+    "achieved_requests_per_second": 99.89,
+    "p50_ms": 32.79,
+    "p95_ms": 80.61,
+    "p99_ms": 126.75,
+    "by_route": {
+      "organization_members_month": {
+        "successful_requests": 600,
+        "p50_ms": 34.64,
+        "p95_ms": 82.08,
+        "p99_ms": 111.95
+      },
+      "organization_week": {
+        "successful_requests": 1200,
+        "p50_ms": 32.62,
+        "p95_ms": 80.85,
+        "p99_ms": 147.56
+      },
+      "personal_week": {
+        "successful_requests": 1200,
+        "p50_ms": 31.83,
+        "p95_ms": 78.96,
+        "p99_ms": 120.41
+      }
+    }
+  },
+  "passed": false
+}
+Benchmark exit status: 1

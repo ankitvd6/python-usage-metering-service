@@ -1,0 +1,32 @@
+Commands: Docker Compose psql test-database setup and pytest, as documented in docs/verification.md.
+Purpose: Confirm the documented integration commands work with the Compose database.
+Wed Dec  9 06:47:52 UTC 2026
+<project>
+CREATE DATABASE
+BEGIN
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+DO
+GRANT
+GRANT
+GRANT
+GRANT
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+COMMIT
+BEGIN
+DO
+INSERT 0 4
+INSERT 0 2
+INSERT 0 50
+INSERT 0 10
+COMMIT
+................................................                         [100%]
+48 passed in 2.60s

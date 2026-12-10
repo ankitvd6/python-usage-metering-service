@@ -1,0 +1,118 @@
+Command: docker compose up --build --wait
+Purpose: Build and start the Compose API and PostgreSQL, then verify readiness.
+Host preparation: official base images pulled from the Docker Official Images mirror in ECR Public after a Docker Hub certificate error.
+Wed Dec  9 06:45:20 UTC 2026
+<project>
+ Image usage-metering-api Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 608B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 536B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.12-slim-bookworm
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 149B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 112.72kB done
+#5 DONE 0.0s
+
+#6 [1/6] FROM docker.io/library/python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64
+#6 resolve docker.io/library/python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64 0.0s done
+#6 DONE 0.0s
+
+#7 [2/6] WORKDIR /app
+#7 DONE 0.1s
+
+#8 [3/6] RUN pip install --no-cache-dir uv==0.8.13     && useradd --uid 10001 --no-create-home usage
+#8 1.629 Collecting uv==0.8.13
+#8 1.937   Downloading uv-0.8.13-py3-none-manylinux_2_28_aarch64.whl.metadata (11 kB)
+#8 1.979 Downloading uv-0.8.13-py3-none-manylinux_2_28_aarch64.whl (18.3 MB)
+#8 6.108    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 18.3/18.3 MB 4.6 MB/s eta 0:00:00
+#8 6.129 Installing collected packages: uv
+#8 6.317 Successfully installed uv-0.8.13
+#8 6.317 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#8 6.528
+#8 6.528 [notice] A new release of pip is available: 25.0.1 -> 26.3
+#8 6.528 [notice] To update, run: pip install --upgrade pip
+#8 DONE 6.6s
+
+#9 [4/6] COPY pyproject.toml uv.lock ./
+#9 DONE 0.0s
+
+#10 [5/6] RUN uv sync --locked --no-dev
+#10 0.174 Using CPython 3.12.16 interpreter at: /usr/local/bin/python3
+#10 0.174 Creating virtual environment at: .venv
+#10 0.176 Resolved 43 packages in 0.47ms
+#10 0.406 Downloading pydantic-core (2.0MiB)
+#10 0.478 Downloading psycopg-binary (4.0MiB)
+#10 1.387  Downloading pydantic-core
+#10 1.681  Downloading psycopg-binary
+#10 1.681 Prepared 17 packages in 1.50s
+#10 1.697 Installed 17 packages in 14ms
+#10 1.697  + annotated-doc==0.0.7
+#10 1.697  + annotated-types==0.8.0
+#10 1.697  + anyio==4.16.0
+#10 1.697  + click==8.5.1
+#10 1.697  + fastapi==0.166.0
+#10 1.697  + h11==0.16.0
+#10 1.697  + idna==3.21
+#10 1.697  + opentelemetry-api==1.46.1
+#10 1.697  + psycopg==3.3.10
+#10 1.697  + psycopg-binary==3.3.10
+#10 1.697  + psycopg-pool==3.3.4
+#10 1.697  + pydantic==2.14.4
+#10 1.697  + pydantic-core==2.50.5
+#10 1.697  + starlette==1.10.0
+#10 1.697  + typing-extensions==4.16.0
+#10 1.697  + typing-inspection==0.4.5
+#10 1.697  + uvicorn==0.56.0
+#10 DONE 1.7s
+
+#11 [6/6] COPY usage_metering ./usage_metering
+#11 DONE 0.0s
+
+#12 exporting to image
+#12 exporting layers
+#12 exporting layers 1.2s done
+#12 exporting manifest sha256:6b1c0c0038bf99887b1531816064e88c844a2ee2f702bac5ff98c2f7210791cc done
+#12 exporting config sha256:907a12d2047b50c60abff78decefedaba4da3efdeebe6b976ec7f16a213c11c2 done
+#12 exporting attestation manifest sha256:87571b8cd903615dcde7d25e5d39e4a8c5387705072156d122ededd195d3f99c done
+#12 exporting manifest list sha256:294fa2d4d418999a8da35eb978a2b7bee9805556f7b9be9f11e3e7344c3f9b48 done
+#12 naming to docker.io/library/usage-metering-api:latest done
+#12 unpacking to docker.io/library/usage-metering-api:latest
+#12 unpacking to docker.io/library/usage-metering-api:latest 0.7s done
+#12 DONE 1.9s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image usage-metering-api Built
+ Network usage-metering_default Creating
+ Network usage-metering_default Created
+ Volume usage-metering_postgres-data Creating
+ Volume usage-metering_postgres-data Created
+ Container usage-metering-db-1 Creating
+ Container usage-metering-db-1 Created
+ Container usage-metering-api-1 Creating
+ Container usage-metering-api-1 Created
+ Container usage-metering-db-1 Starting
+ Container usage-metering-db-1 Started
+ Container usage-metering-db-1 Waiting
+ Container usage-metering-db-1 Healthy
+ Container usage-metering-api-1 Starting
+ Container usage-metering-api-1 Started
+ Container usage-metering-api-1 Waiting
+ Container usage-metering-db-1 Waiting
+ Container usage-metering-db-1 Healthy
+ Container usage-metering-api-1 Healthy
+NAME                   IMAGE                  COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+usage-metering-api-1   usage-metering-api     "uvicorn usage_meter…"   api       6 seconds ago   Up 2 seconds (healthy)   127.0.0.1:8000->8000/tcp
+usage-metering-db-1    postgres:15-bookworm   "docker-entrypoint.s…"   db        6 seconds ago   Up 5 seconds (healthy)   127.0.0.1:55432->5432/tcp
+postgres (PostgreSQL) 15.20 (Debian 15.20-1.pgdg12+1)
+{"status":"ready"}

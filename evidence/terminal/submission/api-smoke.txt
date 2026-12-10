@@ -1,0 +1,7 @@
+Purpose: Verify real HTTP insert, exact replay, tenant report, tenant denial, and OpenAPI on the fresh Compose stack.
+Command: Python HTTPX smoke script against http://127.0.0.1:18000.
+Thu Dec 10 03:05:32 UTC 2026
+POST {'accepted': 1, 'duplicates': 0}
+POST {'accepted': 0, 'duplicates': 1}
+GET tenant report {'start_date': '2026-12-09', 'end_date': '2026-12-10', 'tenant_id': 1, 'totals': [{'metric': 'api_requests', 'unit': 'request', 'quantity': 3, 'event_count': 1}]}
+Cross-tenant read denied. OpenAPI and Swagger responses available.

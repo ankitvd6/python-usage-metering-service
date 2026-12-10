@@ -1,0 +1,35 @@
+Commands: .venv/bin/python -m evals.review --demo reference; .venv/bin/python -m evals.review --demo overclaim
+Purpose: Check the offline review harness accepts grounded answers and rejects an invented measurement.
+Wed Dec  9 06:42:32 UTC 2026
+<project>
+        Evaluation Summary: replay_agent_answer
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━┓
+┃ Case ID                     ┃ Assertions ┃ Duration ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━┩
+│ tenant_isolation            │ ✔✔✔        │    1.4ms │
+├─────────────────────────────┼────────────┼──────────┤
+│ atomic_retries              │ ✔✔✔        │    1.5ms │
+├─────────────────────────────┼────────────┼──────────┤
+│ measured_capacity           │ ✔✔✔        │    1.5ms │
+├─────────────────────────────┼────────────┼──────────┤
+│ startup_and_scale_reasoning │ ✔✔✔        │    1.7ms │
+├─────────────────────────────┼────────────┼──────────┤
+│ Averages                    │ 100.0% ✔   │    1.5ms │
+└─────────────────────────────┴────────────┴──────────┘
+        Evaluation Summary: replay_agent_answer
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━┓
+┃ Case ID                     ┃ Assertions ┃ Duration ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━┩
+│ tenant_isolation            │ ✔✔✔        │    1.2ms │
+├─────────────────────────────┼────────────┼──────────┤
+│ atomic_retries              │ ✔✔✔        │    1.3ms │
+├─────────────────────────────┼────────────┼──────────┤
+│ measured_capacity           │ ✗✗✔        │    1.3ms │
+├─────────────────────────────┼────────────┼──────────┤
+│ startup_and_scale_reasoning │ ✔✔✔        │    1.5ms │
+├─────────────────────────────┼────────────┼──────────┤
+│ Averages                    │ 83.3% ✔    │    1.3ms │
+└─────────────────────────────┴────────────┴──────────┘
+Failed measured_capacity: exact_quotes
+Failed measured_capacity: verdict_matches_evidence
+Expected exit code for invented measurement: 1

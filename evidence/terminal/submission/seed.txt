@@ -1,0 +1,53 @@
+Purpose: Generate 51 million historical events and reconcile raw and daily totals.
+Command: python -m tools.seed --end-date 2026-12-10
+Thu Dec 10 03:05:33 UTC 2026
+2026-11-10: committed 1,700,000 events in 16.0s
+2026-11-11: committed 1,700,000 events in 16.0s
+2026-11-12: committed 1,700,000 events in 14.6s
+2026-11-13: committed 1,700,000 events in 14.8s
+2026-11-14: committed 1,700,000 events in 15.6s
+2026-11-15: committed 1,700,000 events in 15.9s
+2026-11-16: committed 1,700,000 events in 16.2s
+2026-11-17: committed 1,700,000 events in 15.4s
+2026-11-18: committed 1,700,000 events in 17.8s
+2026-11-19: committed 1,700,000 events in 16.2s
+2026-11-20: committed 1,700,000 events in 16.9s
+2026-11-21: committed 1,700,000 events in 22.5s
+2026-11-22: committed 1,700,000 events in 17.6s
+2026-11-23: committed 1,700,000 events in 18.7s
+2026-11-24: committed 1,700,000 events in 18.9s
+2026-11-25: committed 1,700,000 events in 18.4s
+2026-11-26: committed 1,700,000 events in 20.2s
+2026-11-27: committed 1,700,000 events in 21.1s
+2026-11-28: committed 1,700,000 events in 19.8s
+2026-11-29: committed 1,700,000 events in 19.2s
+2026-11-30: committed 1,700,000 events in 19.8s
+2026-12-01: committed 1,700,000 events in 26.5s
+2026-12-02: committed 1,700,000 events in 22.6s
+2026-12-03: committed 1,700,000 events in 29.7s
+2026-12-04: committed 1,700,000 events in 24.2s
+2026-12-05: committed 1,700,000 events in 24.8s
+2026-12-06: committed 1,700,000 events in 26.8s
+2026-12-07: committed 1,700,000 events in 24.7s
+2026-12-08: committed 1,700,000 events in 28.6s
+2026-12-09: committed 1,700,000 events in 25.8s
+Counting stored rows and comparing daily totals. This scans the dataset.
+{
+  "start_date_utc_inclusive": "2026-11-10",
+  "end_date_utc_exclusive": "2026-12-10",
+  "seeded_window_events": 51000000,
+  "new_events": 51000000,
+  "elapsed_seconds_including_verification": 612.75,
+  "postgresql_version": "PostgreSQL 15.20 (Debian 15.20-1.pgdg12+1) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit",
+  "raw_events": 51000001,
+  "personal_tenants": 10000,
+  "organization_tenants": 1000,
+  "tenant_members": 60000,
+  "reported_events": 51000001,
+  "daily_total_rows": 5355152,
+  "database_bytes": 7310105959,
+  "raw_table_and_index_bytes": 6594060288,
+  "daily_totals_and_index_bytes": 703602688,
+  "fsync": "on",
+  "synchronous_commit": "on"
+}

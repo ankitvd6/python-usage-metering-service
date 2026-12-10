@@ -1,0 +1,54 @@
+Command: .venv/bin/python -m tools.seed --end-date 2026-12-09
+Purpose: Seed and count 30 days of PostgreSQL usage events.
+Wed Dec  9 06:39:44 UTC 2026
+<project>
+2026-11-09: committed 1,700,000 events in 13.2s
+2026-11-10: committed 1,700,000 events in 12.9s
+2026-11-11: committed 1,700,000 events in 15.5s
+2026-11-12: committed 1,700,000 events in 16.2s
+2026-11-13: committed 1,700,000 events in 17.7s
+2026-11-14: committed 1,700,000 events in 18.3s
+2026-11-15: committed 1,700,000 events in 20.2s
+2026-11-16: committed 1,700,000 events in 31.0s
+2026-11-17: committed 1,700,000 events in 28.7s
+2026-11-18: committed 1,700,000 events in 38.9s
+2026-11-19: committed 1,700,000 events in 26.7s
+2026-11-20: committed 1,700,000 events in 27.4s
+2026-11-21: committed 1,700,000 events in 29.2s
+2026-11-22: committed 1,700,000 events in 34.7s
+2026-11-23: committed 1,700,000 events in 34.9s
+2026-11-24: committed 1,700,000 events in 31.9s
+2026-11-25: committed 1,700,000 events in 36.2s
+2026-11-26: committed 1,700,000 events in 33.4s
+2026-11-27: committed 1,700,000 events in 63.2s
+2026-11-28: committed 1,700,000 events in 44.4s
+2026-11-29: committed 1,700,000 events in 36.9s
+2026-11-30: committed 1,700,000 events in 35.7s
+2026-12-01: committed 1,700,000 events in 34.5s
+2026-12-02: committed 1,700,000 events in 35.9s
+2026-12-03: committed 1,700,000 events in 40.8s
+2026-12-04: committed 1,700,000 events in 41.1s
+2026-12-05: committed 1,700,000 events in 38.5s
+2026-12-06: committed 1,700,000 events in 36.9s
+2026-12-07: committed 1,700,000 events in 37.4s
+2026-12-08: committed 1,700,000 events in 41.7s
+Counting stored rows and comparing daily totals. This scans the dataset.
+{
+  "start_date_utc_inclusive": "2026-11-09",
+  "end_date_utc_exclusive": "2026-12-09",
+  "seeded_window_events": 51000000,
+  "new_events": 51000000,
+  "elapsed_seconds_including_verification": 959.76,
+  "postgresql_version": "PostgreSQL 15.20 on aarch64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.0.13.5), 64-bit",
+  "raw_events": 51000360,
+  "personal_tenants": 10000,
+  "organization_tenants": 1000,
+  "tenant_members": 60000,
+  "reported_events": 51000360,
+  "daily_total_rows": 5355258,
+  "database_bytes": 7306845543,
+  "raw_table_and_index_bytes": 6590791680,
+  "daily_totals_and_index_bytes": 703496192,
+  "fsync": "on",
+  "synchronous_commit": "on"
+}

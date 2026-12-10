@@ -1,0 +1,31 @@
+Purpose: Run the complete integration suite in a separate database in the fresh Compose stack.
+Commands: create usage_test, apply both db scripts, and run python -m pytest -q -ra.
+Thu Dec 10 03:05:25 UTC 2026
+CREATE DATABASE
+BEGIN
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+DO
+GRANT
+GRANT
+GRANT
+GRANT
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+COMMIT
+BEGIN
+DO
+INSERT 0 4
+INSERT 0 2
+INSERT 0 50
+INSERT 0 10
+COMMIT
+................................................                         [100%]
+48 passed in 5.98s

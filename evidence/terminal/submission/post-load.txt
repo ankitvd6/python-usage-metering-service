@@ -1,0 +1,24 @@
+Purpose: Verify the persisted event count after HTTP traffic and confirm a committed seed day is reusable.
+Command: python -m tools.seed --end-date 2026-12-10 --days 1
+Thu Dec 10 03:18:27 UTC 2026
+2026-12-09: already committed (1,700,000 events)
+Counting stored rows and comparing daily totals. This scans the dataset.
+{
+  "start_date_utc_inclusive": "2026-12-09",
+  "end_date_utc_exclusive": "2026-12-10",
+  "seeded_window_events": 1700000,
+  "new_events": 0,
+  "elapsed_seconds_including_verification": 2.73,
+  "postgresql_version": "PostgreSQL 15.20 (Debian 15.20-1.pgdg12+1) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit",
+  "raw_events": 51161871,
+  "personal_tenants": 10000,
+  "organization_tenants": 1000,
+  "tenant_members": 60000,
+  "reported_events": 51161871,
+  "daily_total_rows": 5357513,
+  "database_bytes": 7331446119,
+  "raw_table_and_index_bytes": 6614843392,
+  "daily_totals_and_index_bytes": 704151552,
+  "fsync": "on",
+  "synchronous_commit": "on"
+}

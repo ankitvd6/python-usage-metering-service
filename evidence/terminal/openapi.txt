@@ -1,0 +1,5 @@
+Command: node /private/tmp/usage-check-openapi.cjs http://127.0.0.1:58000/docs
+Purpose: Verify that the native test API renders its Swagger UI.
+Wed Dec  9 06:45:10 UTC 2026
+<project>
+Swagger UI shows the usage service, event intake, and member reports.
