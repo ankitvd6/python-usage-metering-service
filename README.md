@@ -13,7 +13,7 @@ each tenant query its own totals.
    docker compose up --build --wait
    ```
 
-   Open the [API docs](http://127.0.0.1:8000/docs) when startup finishes.
+   Open the [API docs](http://127.0.0.1:8000/docs) when startup finishes or [try the API](docs/advanced-run-guide.md#try-the-api)
 3. For the full benchmark demo, [install uv](https://docs.astral.sh/uv/getting-started/installation/)
    and run this from the same folder.
 
