@@ -5,6 +5,7 @@ import asyncio
 import json
 import math
 import os
+import sys
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
@@ -13,6 +14,35 @@ from time import perf_counter
 from uuid import uuid4
 
 import httpx
+
+
+@dataclass(frozen=True)
+class LoadProfile:
+    duration: int
+    events_per_second: int
+    reads_per_second: int
+    arrival_wave_size: int
+    write_profile: str = "spread"
+
+
+LOAD_PROFILES = {
+    "sustained": LoadProfile(
+        duration=60, events_per_second=120, reads_per_second=10, arrival_wave_size=4
+    ),
+    "burst": LoadProfile(
+        duration=30, events_per_second=500, reads_per_second=10, arrival_wave_size=4
+    ),
+    "hot-member": LoadProfile(
+        duration=30,
+        events_per_second=1200,
+        reads_per_second=100,
+        arrival_wave_size=8,
+        write_profile="hot-member",
+    ),
+}
+DEFAULT_LOAD = LoadProfile(
+    duration=60, events_per_second=120, reads_per_second=10, arrival_wave_size=1
+)
 
 
 @dataclass
@@ -259,6 +289,19 @@ async def run_benchmark(arguments):
         async def read_request(request_number):
             return await read_usage_report(client, arguments, request_number, report_end_date)
 
+        if arguments.profile is not None:
+            try:
+                readiness = await client.get("/health/ready")
+                readiness.raise_for_status()
+                for report_slot in (0, 2, 4):
+                    await read_request(report_slot)
+            except (httpx.HTTPError, TypeError, ValueError) as error:
+                raise SystemExit(
+                    f"Load test preflight failed: {error}\n"
+                    "Start the service and seed historical data. "
+                    "For an older seed, set --report-end-date to the day after its last UTC day."
+                ) from error
+
         started_at = datetime.now(UTC).isoformat()
         start_time = perf_counter() + 0.1
         overlap = MixedTrafficOverlap()
@@ -303,6 +346,7 @@ async def run_benchmark(arguments):
     )
     return {
         "started_at_utc": started_at,
+        "load_profile": arguments.profile,
         "offered_duration_seconds": arguments.duration,
         "elapsed_seconds_including_drain": round(elapsed_seconds, 3),
         "offered_events_per_second": arguments.events_per_second,
@@ -326,17 +370,17 @@ async def run_benchmark(arguments):
     }
 
 
-def main():
+def parse_arguments(command_line=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-url", default="http://127.0.0.1:8000")
-    parser.add_argument("--duration", type=int, default=60, help="Seconds of scheduled traffic.")
-    parser.add_argument("--events-per-second", type=int, default=120)
-    parser.add_argument("--reads-per-second", type=int, default=10)
+    parser.add_argument("--profile", choices=LOAD_PROFILES, help="Local workload preset.")
+    parser.add_argument("--duration", type=int, help="Seconds of scheduled traffic.")
+    parser.add_argument("--events-per-second", type=int)
+    parser.add_argument("--reads-per-second", type=int)
     parser.add_argument("--batch-size", type=int, default=10)
     parser.add_argument(
         "--arrival-wave-size",
         type=int,
-        default=1,
         help="Schedule this many requests together per traffic group at the same average rate.",
     )
     parser.add_argument("--write-workers", type=int, default=8)
@@ -350,7 +394,7 @@ def main():
     parser.add_argument("--timeout-seconds", type=float, default=5)
     parser.add_argument("--write-p95-limit-ms", type=float, default=500)
     parser.add_argument("--read-p95-limit-ms", type=float, default=250)
-    parser.add_argument("--write-profile", choices=["spread", "hot-member"], default="spread")
+    parser.add_argument("--write-profile", choices=["spread", "hot-member"])
     parser.add_argument("--report-end-date", type=date.fromisoformat)
     parser.add_argument("--output", type=Path, help="Also save the JSON result to this file.")
     parser.add_argument(
@@ -365,7 +409,11 @@ def main():
         "--organization-token",
         default=os.environ.get("USAGE_BENCHMARK_ORG_TOKEN", "demo-org-token"),
     )
-    arguments = parser.parse_args()
+    arguments = parser.parse_args(command_line)
+    profile = LOAD_PROFILES.get(arguments.profile, DEFAULT_LOAD)
+    for setting, profile_value in vars(profile).items():
+        if getattr(arguments, setting) is None:
+            setattr(arguments, setting, profile_value)
     positive_settings = (
         arguments.duration,
         arguments.events_per_second,
@@ -385,11 +433,30 @@ def main():
     if not 1 <= arguments.batch_size <= 500:
         parser.error("--batch-size must be between 1 and 500.")
 
+    return arguments
+
+
+def main():
+    arguments = parse_arguments()
+    if arguments.profile is not None and arguments.output is None:
+        results_directory = Path("benchmark-results")
+        results_directory.mkdir(exist_ok=True)
+        run_time = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+        arguments.output = results_directory / f"{run_time}-{arguments.profile}-{uuid4()}.json"
+
+    if arguments.profile is not None:
+        print(
+            f"Running {arguments.profile} for {arguments.duration}s at "
+            f"{arguments.events_per_second} events/s and {arguments.reads_per_second} reports/s.",
+            file=sys.stderr,
+            flush=True,
+        )
     measurement = asyncio.run(run_benchmark(arguments))
     formatted_measurement = json.dumps(measurement, indent=2)
     print(formatted_measurement)
     if arguments.output is not None:
         arguments.output.write_text(formatted_measurement + "\n", encoding="utf-8")
+        print(f"Results saved to {arguments.output}", file=sys.stderr)
     if not measurement["passed"]:
         raise SystemExit(1)
 

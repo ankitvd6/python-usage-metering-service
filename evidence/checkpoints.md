@@ -14,6 +14,17 @@ and acceptance checks are in the [spec folder](../specs/NOJIRA-usage-metering).
 | Full seed and concurrent traffic | [Seed count](terminal/submission/seed.txt), [profiles and commands](terminal/submission/load-commands.txt), [post-load reconciliation](terminal/submission/post-load.txt) |
 | Final checks | [Review harness, evidence, and source checks](terminal/submission/handoff-checks.txt) |
 
+## Local load test verification
+
+The shortcut reused the existing 51-million-event seed. Each load invocation
+wrote its own result file.
+
+| Check | Evidence |
+|---|---|
+| Sustained profile, 60 seconds | [Load driver JSON](terminal/python-live-metrics/sustained.json) |
+| Burst profile, 15 seconds | [Load driver JSON](terminal/python-live-metrics/burst.json) |
+| Hot-member profile, 8 seconds | [Load driver JSON](terminal/python-live-metrics/hot-member.json) |
+
 ## Earlier verification from the source project
 
 | Checkpoint | Purpose | Status and evidence |

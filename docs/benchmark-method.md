@@ -35,6 +35,9 @@ fixed when repeating a measurement.
 
 ## Concurrent HTTP traffic
 
+The [local load test guide](load-testing.md) provides shortcuts for the three
+workloads below.
+
 Run these commands after the full seed. Add `--output <path>` to save a copy of
 the JSON result. Use the same date as the seed for
 historical report comparisons, or omit `--report-end-date` on the same day to

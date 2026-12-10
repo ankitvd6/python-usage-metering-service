@@ -29,6 +29,19 @@ runs all unit and PostgreSQL integration tests. You can repeat it to run
 the suite again. See the [verification guide](docs/verification.md) for
 unit-only tests and database version checks.
 
+## Run the load test locally
+
+Start the service and follow the [seed command](docs/load-testing.md#prepare-the-database-once)
+once. Then run:
+
+```sh
+./scripts/load-test-local.sh
+```
+
+This sends concurrent reads and writes and saves the results in
+`benchmark-results/`. See the [local load test guide](docs/load-testing.md)
+for workload profiles and overrides.
+
 ## Try the API
 
 ```sh
