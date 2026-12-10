@@ -17,6 +17,8 @@ class Settings(BaseModel):
     report_tokens: dict[str, ReportPrincipal] = Field(repr=False)
     database_pool_size: int = Field(default=16, ge=2, le=64)
 
+    metrics_enabled: bool = False
+
     @model_validator(mode="after")
     def require_separate_credentials(self) -> "Settings":
         if self.ingest_token in self.report_tokens or "" in self.report_tokens:
@@ -38,4 +40,5 @@ class Settings(BaseModel):
             ingest_token=os.environ["USAGE_INGEST_TOKEN"],
             report_tokens=report_tokens,
             database_pool_size=os.environ.get("USAGE_DATABASE_POOL_SIZE", "16"),
+            metrics_enabled=os.environ.get("USAGE_METRICS_ENABLED", "false"),
         )

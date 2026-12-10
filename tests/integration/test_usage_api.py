@@ -10,7 +10,10 @@ from conftest import (
     ORGANIZATION_MEMBER_TOKEN,
     PERSONAL_OWNER_TOKEN,
 )
+from fastapi.testclient import TestClient
 from psycopg.errors import InsufficientPrivilege
+
+from usage_metering.api import create_app
 
 pytestmark = pytest.mark.integration
 
@@ -437,3 +440,47 @@ def test_daily_quantity_remains_exact_above_postgresql_bigint(client, database_u
             "event_count": historical_event_count + 1,
         }
     ]
+
+
+def test_prometheus_reports_requests_and_committed_events(client, service_settings, test_tenants):
+    assert client.get("/metrics").status_code == 404
+    service_settings.metrics_enabled = True
+    events_path = "/v1/tenants/{tenant_id}/events"
+    event = make_event()
+    with TestClient(create_app(service_settings)) as monitored_client:
+        assert record_events(monitored_client, test_tenants.personal, event).status_code == 200
+        assert record_events(monitored_client, test_tenants.personal, event).status_code == 200
+        changed_event = {**event, "quantity": 2}
+        assert (
+            record_events(
+                monitored_client, test_tenants.personal, make_event(), changed_event
+            ).status_code
+            == 409
+        )
+        assert (
+            read_usage(monitored_client, test_tenants.personal, PERSONAL_OWNER_TOKEN).status_code
+            == 200
+        )
+        assert monitored_client.get("/health/ready").status_code == 200
+
+        response = monitored_client.get("/metrics")
+        assert response.status_code == 200
+        assert response.headers["content-type"].startswith("text/plain")
+        assert 'usage_events_total{outcome="accepted"} 1.0' in response.text
+        assert 'usage_events_total{outcome="duplicate"} 1.0' in response.text
+        assert (
+            f'usage_http_requests_total{{method="POST",route="{events_path}",status="200"}} 2.0'
+            in response.text
+        )
+        assert (
+            f'usage_http_requests_total{{method="POST",route="{events_path}",status="409"}} 1.0'
+            in response.text
+        )
+        assert 'route="/v1/tenants/{tenant_id}/usage"' in response.text
+        assert "usage_http_request_duration_seconds_bucket" in response.text
+        assert str(test_tenants.personal) not in response.text
+        assert 'route="/health/ready"' not in response.text
+        assert 'route="/metrics"' not in response.text
+
+    with TestClient(create_app(service_settings)) as fresh_client:
+        assert 'usage_events_total{outcome="accepted"} 0.0' in fresh_client.get("/metrics").text

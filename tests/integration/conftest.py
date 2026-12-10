@@ -78,8 +78,8 @@ def test_tenants(database_urls):
 
 
 @pytest.fixture
-def client(database_urls, test_tenants):
-    settings = Settings(
+def service_settings(database_urls, test_tenants):
+    return Settings(
         database_url=database_urls.service,
         ingest_token=INGEST_TOKEN,
         report_tokens={
@@ -94,5 +94,9 @@ def client(database_urls, test_tenants):
             ),
         },
     )
-    with TestClient(create_app(settings)) as test_client:
+
+
+@pytest.fixture
+def client(service_settings):
+    with TestClient(create_app(service_settings)) as test_client:
         yield test_client

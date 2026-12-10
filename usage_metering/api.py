@@ -18,6 +18,7 @@ from usage_metering.database import (
     record_events,
     tenant_connection,
 )
+from usage_metering.metrics import UsageMetrics
 from usage_metering.models import (
     MAX_TENANT_OR_MEMBER_ID,
     MemberReportQuery,
@@ -87,6 +88,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             pool.close()
 
     app = FastAPI(title="Usage metering", version="1.0.0", lifespan=lifespan)
+    metrics = UsageMetrics(app) if service_settings.metrics_enabled else None
 
     @app.exception_handler(OperationalError)
     @app.exception_handler(PoolTimeout)
@@ -111,13 +113,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if authenticate(credential, service_settings) is not None:
             raise HTTPException(status_code=403, detail="A producer token is required.")
         try:
-            return record_events(pool, tenant_id, batch.events)
+            result = record_events(pool, tenant_id, batch.events)
         except EventConflict as error:
             raise HTTPException(status_code=409, detail=str(error)) from error
         except ForeignKeyViolation as error:
             raise HTTPException(
                 status_code=422, detail="Every event member must belong to the requested tenant."
             ) from error
+
+        if metrics is not None:
+            metrics.accepted_events.inc(result.accepted)
+            metrics.duplicate_events.inc(result.duplicates)
+        return result
 
     @app.get("/v1/tenants/{tenant_id}/usage")
     def get_tenant_usage(

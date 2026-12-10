@@ -42,6 +42,18 @@ This sends concurrent reads and writes and saves the results in
 `benchmark-results/`. See the [local load test guide](docs/load-testing.md)
 for workload profiles and overrides.
 
+## Watch live metrics
+
+Start FastAPI, PostgreSQL, Prometheus, and Grafana together.
+
+```sh
+docker compose -f compose.yaml -f compose.observability.yaml up --build --wait
+```
+
+Open the [local Grafana dashboard](http://127.0.0.1:3002/d/python-usage-metering)
+while the load test runs. The [metrics guide](docs/live-metrics.md) explains
+the throughput, p95 response time, and error charts.
+
 ## Try the API
 
 ```sh

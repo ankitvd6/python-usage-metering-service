@@ -1,0 +1,8 @@
+Existing PostgreSQL seed: first UTC day | last UTC day | seeded events
+2026-11-10|2026-12-09|51000000
+Prometheus target
+{"scrapeUrl":"http://api:8000/metrics","health":"up","lastError":""}
+Grafana datasource
+{"status":"OK","message":"Successfully queried the Prometheus API."}
+Prometheus event outcomes
+[{"outcome":"accepted","value":"24300"},{"outcome":"duplicate","value":"0"}]

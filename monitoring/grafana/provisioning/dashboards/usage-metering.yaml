@@ -1,0 +1,7 @@
+apiVersion: 1
+
+providers:
+  - name: Usage Metering
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards
