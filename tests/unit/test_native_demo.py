@@ -35,6 +35,7 @@ def test_demo_stops_postgres_and_skips_api_if_the_seed_fails(monkeypatch, tmp_pa
 
 
 def test_ports_must_be_distinct(monkeypatch):
+    monkeypatch.setattr("sys.argv", ["demo-native.sh", "--no-monitoring"])
     monkeypatch.setenv("DATABASE_PORT", "8000")
     monkeypatch.setenv("API_PORT", "8000")
 

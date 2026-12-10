@@ -1,24 +1,28 @@
-"""Start local PostgreSQL and FastAPI, then run the full benchmark demo."""
+"""Run the usage metering demo with native PostgreSQL and optional monitoring."""
 
+import argparse
 import os
 import re
 import signal
 import socket
 import subprocess
 import sys
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from datetime import UTC, datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from time import monotonic, sleep
-from urllib.error import URLError
-from urllib.request import urlopen
 
 import psycopg
 
 from tools.demo_seed import prepare_demo_seed
+from tools.native_monitoring import (
+    LOCAL_HOST,
+    dashboard_link,
+    running_http_service,
+    running_monitoring,
+    wait_for_api_scrape,
+)
 
-LOCAL_HOST = "127.0.0.1"
 ADMIN_PASSWORD = "usage-admin-local"
 DEMO_REPORT_TOKENS = (
     '{"demo-personal-token":{"tenant_id":1,"role":"personal_owner"},'
@@ -118,19 +122,6 @@ def prepare_database(admin_database_url: str) -> None:
         )
 
 
-def wait_for_api(api_process: subprocess.Popen, base_url: str, log_path: Path) -> None:
-    deadline = monotonic() + 20
-    while api_process.poll() is None and monotonic() < deadline:
-        try:
-            with urlopen(f"{base_url}/health/ready", timeout=1) as response:
-                if response.status == 200:
-                    return
-        except (OSError, URLError):
-            pass
-        sleep(0.2)
-    raise RuntimeError(f"FastAPI did not become ready. Read {log_path}.")
-
-
 @contextmanager
 def running_api(demo_directory: Path, database_port: int, api_port: int):
     base_url = f"http://{LOCAL_HOST}:{api_port}"
@@ -144,39 +135,30 @@ def running_api(demo_directory: Path, database_port: int, api_port: int):
         "USAGE_REPORT_TOKENS": DEMO_REPORT_TOKENS,
         "USAGE_METRICS_ENABLED": "true",
     }
-    with (
-        log_path.open("a", encoding="utf-8") as api_log,
-        subprocess.Popen(
-            [
-                sys.executable,
-                "-m",
-                "uvicorn",
-                "usage_metering.api:create_app",
-                "--factory",
-                "--host",
-                LOCAL_HOST,
-                "--port",
-                str(api_port),
-                "--no-access-log",
-            ],
-            env=api_environment,
-            stdout=api_log,
-            stderr=subprocess.STDOUT,
-        ) as api_process,
-    ):
-        try:
-            wait_for_api(api_process, base_url, log_path)
-            yield base_url
-        finally:
-            if api_process.poll() is None:
-                api_process.terminate()
-                try:
-                    api_process.wait(timeout=10)
-                except subprocess.TimeoutExpired:
-                    api_process.kill()
+    api_command = [
+        sys.executable,
+        "-m",
+        "uvicorn",
+        "usage_metering.api:create_app",
+        "--factory",
+        "--host",
+        LOCAL_HOST,
+        "--port",
+        str(api_port),
+        "--no-access-log",
+    ]
+    with running_http_service(api_command, log_path, f"{base_url}/health/ready", api_environment):
+        yield base_url
 
 
-def run_demo(demo_directory: Path, database_port: int, api_port: int) -> None:
+def run_demo(
+    demo_directory: Path,
+    database_port: int,
+    api_port: int,
+    *,
+    monitoring_ports: tuple[int, int] | None = None,
+    load_arguments: list[str] | None = None,
+) -> int:
     if os.name != "posix":
         raise RuntimeError("The native demo runs on macOS and Linux.")
     import fcntl
@@ -193,44 +175,111 @@ def run_demo(demo_directory: Path, database_port: int, api_port: int) -> None:
 
         require_free_port(database_port, "PostgreSQL")
         require_free_port(api_port, "FastAPI")
-        with running_postgres(demo_directory, database_port):
-            prepare_database(admin_database_url)
-            report_end_date = prepare_demo_seed(admin_database_url, datetime.now(UTC).date())
-            with running_api(demo_directory, database_port, api_port) as base_url:
-                print(f"API docs: {base_url}/docs. Metrics: {base_url}/metrics.", flush=True)
-                subprocess.run(
-                    [
-                        sys.executable,
-                        "-m",
-                        "tools.load_test",
-                        "--base-url",
-                        base_url,
-                        "--profile",
-                        "burst",
-                        "--duration",
-                        "60",
-                        "--events-per-second",
-                        "500",
-                        "--reads-per-second",
-                        "10",
-                        "--report-end-date",
-                        report_end_date.isoformat(),
-                    ],
-                    check=True,
+        monitoring = nullcontext()
+        if monitoring_ports is not None:
+            prometheus_port, grafana_port = monitoring_ports
+            require_free_port(prometheus_port, "Prometheus")
+            require_free_port(grafana_port, "Grafana")
+            monitoring = running_monitoring(demo_directory, api_port, prometheus_port, grafana_port)
+
+        with monitoring as grafana_process:
+            if monitoring_ports is not None:
+                print(f"Live Grafana dashboard: {dashboard_link(grafana_port)}", flush=True)
+            with running_postgres(demo_directory, database_port):
+                prepare_database(admin_database_url)
+                report_end_date = prepare_demo_seed(admin_database_url, datetime.now(UTC).date())
+                with running_api(demo_directory, database_port, api_port) as base_url:
+                    print(f"API docs: {base_url}/docs. Metrics: {base_url}/metrics.", flush=True)
+                    if monitoring_ports is not None:
+                        wait_for_api_scrape(prometheus_port, datetime.now(UTC))
+                    started_at = datetime.now(UTC)
+                    load_result = subprocess.run(
+                        [
+                            sys.executable,
+                            "-m",
+                            "tools.load_test",
+                            "--base-url",
+                            base_url,
+                            "--profile",
+                            "burst",
+                            "--report-end-date",
+                            report_end_date.isoformat(),
+                            *(load_arguments or ["--duration", "60"]),
+                        ],
+                        check=False,
+                    )
+                    if monitoring_ports is not None:
+                        wait_for_api_scrape(prometheus_port, datetime.now(UTC))
+                    finished_at = datetime.now(UTC)
+
+            if grafana_process is not None:
+                print(
+                    f"Completed run dashboard: {dashboard_link(grafana_port, started_at, finished_at)}",
+                    flush=True,
                 )
+                print("Press Ctrl+C to stop Grafana and Prometheus.", flush=True)
+                try:
+                    grafana_process.wait()
+                except KeyboardInterrupt:
+                    return load_result.returncode
+                raise RuntimeError("Grafana stopped. See monitoring/grafana.log.")
+            return load_result.returncode
+
+
+def parse_arguments():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--no-monitoring", action="store_true", help="Save JSON and exit after the run."
+    )
+    parser.add_argument("--duration", type=int, default=60)
+    parser.add_argument("--events-per-second", type=int, default=500)
+    parser.add_argument("--reads-per-second", type=int, default=10)
+    parser.add_argument("--batch-size", type=int, default=10)
+    arguments = parser.parse_args()
+    if min(arguments.duration, arguments.events_per_second, arguments.reads_per_second) < 1:
+        parser.error("Duration and traffic rates must be positive.")
+    if not 1 <= arguments.batch_size <= 500:
+        parser.error("--batch-size must be between 1 and 500.")
+    return arguments
 
 
 def main() -> None:
+    arguments = parse_arguments()
     try:
         database_port = int(os.environ.get("DATABASE_PORT", "55433"))
         api_port = int(os.environ.get("API_PORT", "8000"))
-        if not 1024 <= database_port <= 65535 or not 1024 <= api_port <= 65535:
-            raise ValueError("Set API_PORT and DATABASE_PORT between 1024 and 65535.")
-        if database_port == api_port:
-            raise ValueError("Set different ports for PostgreSQL and FastAPI.")
+        monitoring_ports = None
+        ports = [database_port, api_port]
+        if not arguments.no_monitoring:
+            monitoring_ports = (
+                int(os.environ.get("PROMETHEUS_PORT", "9093")),
+                int(os.environ.get("GRAFANA_PORT", "3003")),
+            )
+            ports.extend(monitoring_ports)
+        if any(not 1024 <= port <= 65535 for port in ports):
+            raise ValueError("Set the native demo ports between 1024 and 65535.")
+        if len(set(ports)) != len(ports):
+            raise ValueError("Set different ports for each native demo service.")
         require_postgres_tools()
         demo_directory = Path(os.environ.get("NATIVE_DEMO_DIR", ".native-demo")).resolve()
-        run_demo(demo_directory, database_port, api_port)
+        load_arguments = [
+            "--duration",
+            str(arguments.duration),
+            "--events-per-second",
+            str(arguments.events_per_second),
+            "--reads-per-second",
+            str(arguments.reads_per_second),
+            "--batch-size",
+            str(arguments.batch_size),
+        ]
+        exit_status = run_demo(
+            demo_directory,
+            database_port,
+            api_port,
+            monitoring_ports=monitoring_ports,
+            load_arguments=load_arguments,
+        )
+        raise SystemExit(exit_status)
     except KeyboardInterrupt:
         raise SystemExit(130) from None
     except FileNotFoundError as error:

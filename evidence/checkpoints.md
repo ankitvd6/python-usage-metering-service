@@ -18,6 +18,15 @@ and acceptance checks are in the [spec folder](../specs/NOJIRA-usage-metering).
 | Unit and PostgreSQL integration tests | [55 passed](terminal/benchmark-suite/tests.txt) |
 | Agent eval reference cases | [Eval output](terminal/benchmark-suite/evals.txt) |
 
+## Native monitoring verification
+
+The native demo reused the 51-million-event seed on PostgreSQL 15.20.
+It ran 110 write requests/s and 10 report requests/s for 30 seconds.
+Grafana showed 33,000 accepted events after FastAPI stopped. The load
+driver completed 3,300 writes and 300 report requests with zero drops
+or errors. [Load report](terminal/native-monitoring/load.json) ·
+[Completed dashboard](screenshots/native-monitoring.png)
+
 ## Original submission verification
 
 | Checkpoint | Result |

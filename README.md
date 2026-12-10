@@ -55,29 +55,42 @@ The Compose credentials are for local development.
 
 ### Run the demo without Docker
 
-On macOS or Linux, install `uv` and PostgreSQL 15 or later. Put the
-PostgreSQL server and client tools (`initdb`, `pg_ctl`, and `psql`) on
-your `PATH`. Run this from the project folder.
+On macOS or Linux, install `uv` and put the PostgreSQL 15+ server and
+client tools (`initdb`, `pg_ctl`, `psql`), `prometheus`, and `grafana`
+on your `PATH`. Run this from the project folder to start the native stack.
 
 ```sh
 ./scripts/demo-native.sh
 ```
 
-The script starts a separate PostgreSQL database on port `55433`, applies
-the schema, and seeds 51 million events on the first run. It then starts
-FastAPI on port `8000` and runs the same 60-second demo workload. Results
-go to `benchmark-results/`.
+The script starts PostgreSQL on port `55433` and FastAPI on port
+`8000`. The first run seeds 51 million events. Later runs reuse the seed
+in `.native-demo/`. The default test offers 500 events/s and 10 reports/s
+for 60 seconds and saves a JSON report in `benchmark-results/`.
 
-During the benchmark, use the [API docs](http://127.0.0.1:8000/docs) or
-[Prometheus-format metrics](http://127.0.0.1:8000/metrics). The native
-command starts PostgreSQL and FastAPI. The Docker demo also starts
-Prometheus and Grafana.
+Open the [native Grafana dashboard](http://127.0.0.1:3003/d/python-usage-metering)
+to watch the workload. Native Prometheus listens on port `9093`.
+After the benchmark, FastAPI and PostgreSQL stop. The terminal prints a
+dashboard link pinned to the run. Press Ctrl+C when you finish reviewing
+the charts. The next demo can display the saved Prometheus samples from
+the last seven days.
 
-The native command stops the processes it started when it finishes and
-keeps the seed in `.native-demo/`. Run it again to reuse the seed. Allow
-about 10 GB for the first run. Set `API_PORT` or `DATABASE_PORT` if either
-port is in use. Set `NATIVE_DEMO_DIR` to store the database elsewhere.
-[PostgreSQL downloads](https://www.postgresql.org/download/)
+To run a 30-second test at 120 HTTP requests/s, offer 1,100 events/s in
+batches of ten and send 10 report requests/s.
+
+```sh
+./scripts/demo-native.sh --duration 30 --events-per-second 1100 --reads-per-second 10
+```
+
+Use `--no-monitoring` to run the same benchmark and exit automatically
+after saving the report. Allow about 10 GB for the first seed. Set
+`API_PORT`, `DATABASE_PORT`, `PROMETHEUS_PORT`, or `GRAFANA_PORT` if a
+port is in use. Set `NATIVE_DEMO_DIR` to store the data elsewhere. If the
+script cannot find Grafana's installation directory, set `GRAFANA_HOME`
+to the directory containing `conf/defaults.ini`.
+[PostgreSQL downloads](https://www.postgresql.org/download/) ·
+[Prometheus downloads](https://prometheus.io/download/) ·
+[Grafana downloads](https://grafana.com/grafana/download)
 
 ### Run tests locally
 
