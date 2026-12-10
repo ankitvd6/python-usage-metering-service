@@ -14,6 +14,8 @@ reuse the seed. The test offers **500 events/s and 10 report requests/s for
 60 seconds**. Watch the [Grafana dashboard](http://127.0.0.1:3002/d/python-usage-metering)
 and find each run's JSON result in `benchmark-results/`.
 
+For a Docker-free demo, use the [native PostgreSQL command](#run-the-demo-without-docker).
+
 ## Developer guide
 
 Follow these steps when you want to run individual parts of the project,
@@ -34,6 +36,32 @@ docker compose up --build --wait
 This starts PostgreSQL, creates the schema and demo accounts, and waits for
 the API to be ready. Open the [local API reference](http://127.0.0.1:8000/docs).
 The Compose credentials are for local development.
+
+### Run the demo without Docker
+
+On macOS or Linux, install `uv` and PostgreSQL 15 or later. Put the
+PostgreSQL server and client tools (`initdb`, `pg_ctl`, and `psql`) on
+your `PATH`. Run this from the project folder.
+
+```sh
+./scripts/demo-native.sh
+```
+
+The script starts a separate PostgreSQL database on port `55433`, applies
+the schema, and seeds 51 million events on the first run. It then starts
+FastAPI on port `8000` and runs the same 60-second demo workload. Results
+go to `benchmark-results/`.
+
+During the benchmark, use the [API docs](http://127.0.0.1:8000/docs) or
+[Prometheus-format metrics](http://127.0.0.1:8000/metrics). The native
+command starts PostgreSQL and FastAPI. The Docker demo also starts
+Prometheus and Grafana.
+
+The native command stops the processes it started when it finishes and
+keeps the seed in `.native-demo/`. Run it again to reuse the seed. Allow
+about 10 GB for the first run. Set `API_PORT` or `DATABASE_PORT` if either
+port is in use. Set `NATIVE_DEMO_DIR` to store the database elsewhere.
+[PostgreSQL downloads](https://www.postgresql.org/download/)
 
 ### Run tests locally
 
