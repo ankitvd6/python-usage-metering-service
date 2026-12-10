@@ -1,7 +1,7 @@
 # Local load testing
 
 Start FastAPI and PostgreSQL before running the load test. See the
-[local startup command](../README.md#start-locally).
+[local startup command](advanced-run-guide.md#start-locally).
 
 ## Prepare the database once
 

@@ -16,7 +16,7 @@ and send traffic while the dashboard is open.
 
 ## Native demo
 
-Use the [native demo command](../README.md#run-the-demo-without-docker) to
+Use the [native demo command](advanced-run-guide.md#run-the-demo-without-docker) to
 start Prometheus and Grafana without Docker. Open the
 [native dashboard](http://127.0.0.1:3003/d/python-usage-metering).
 The run prints a link to its exact time window and keeps the dashboard
